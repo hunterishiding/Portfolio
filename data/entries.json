@@ -586,6 +586,37 @@
         "role_en": "Wrote, Directed, Shot, Produced, Edited (etc)",
         "role": "Dirigí, Grabé, Produje, Edité (etc)"
       }
+    },
+    "gal-hy8q78": {
+      "type": "gallery",
+      "title": "Una Visita al Centro",
+      "year": "2026",
+      "desc": "",
+      "cover": "assets/screenshot-2026-11-14-184450.png",
+      "media": [
+        {
+          "kind": "embed",
+          "url": "https://www.instagram.com/reel/DfvibBlu0fc/?utm_source=ig_embed&amp;utm_campaign=loading",
+          "provider": "instagram",
+          "caption": "",
+          "orient": ""
+        }
+      ],
+      "title_en": "A visit to Tegucigalpa",
+      "slug": "unavisitaalcentro",
+      "subtitle": "A veces hay que salir del salón para entender de dónde venimos. 🇭🇳",
+      "credits": {
+        "gear": [
+          {
+            "label": "",
+            "label_en": "",
+            "value": "Sony FX3"
+          }
+        ],
+        "role": "Capturé y edité",
+        "role_en": "Shot and edited"
+      },
+      "subtitle_en": "Sometimes you have to get out of the classroom to understand where you come from."
     }
   }
 }
