@@ -21,6 +21,7 @@
 
 
 
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hunter — photographer, videographer, creative</title>
@@ -551,10 +552,10 @@ footer{background:var(--pine-deep); padding:18px 0;}
     </button>
     <nav class="links">
       <button data-view="home" data-label="nav-home" data-en="home" class="active">inicio</button>
-      <button data-view="gallery" data-label="nav-gallery" data-en="gallery">galería</button>
+      <button data-view="gallery" data-label="nav-gallery" data-en="gallery" class="">galería</button>
       <button data-view="about" data-label="nav-about" data-en="about">sobre mí</button>
       <button data-view="notes" data-label="nav-notes" data-en="field notes">bitácora</button>
-      <button data-view="contact" data-label="nav-contact" data-en="contact" class="">contacto</button>
+      <button data-view="contact" data-label="nav-contact" data-en="contact">contacto</button>
     </nav>
     <button id="langBtn" class="lang-btn" type="button" aria-label="Switch language">EN</button>
   </div>
@@ -671,7 +672,13 @@ footer{background:var(--pine-deep); padding:18px 0;}
         <!-- GALLERY ITEM — copy this whole <article> block to add a new one.
              Replace the <div class="placeholder-img"> with:
              <img src="assets/your-photo.jpg" alt="Describe the photo"> -->
-        <article class="g-item" data-entry="gal-oyqtba">
+        <article class="g-item" data-entry="gal-hy8q78">
+  <span class="year">2026</span>
+  <h3>Una Visita al Centro</h3>
+  <img alt="" src="assets/screenshot-2026-11-14-184450.png">
+  <p>One-line description of the shoot.</p>
+  <a class="btn-outline g-open" href="/work/unavisitaalcentro">View collection</a>
+</article><article class="g-item" data-entry="gal-oyqtba">
   <span class="year">2026</span>
   <h3 data-en="Sin Señal - Short film" data-i18n="custom.w4itd8">Sin Señal - Cortometraje</h3>
   <img alt="" src="assets/thumbnail.png">
@@ -863,7 +870,7 @@ hear from you!" data-i18n="custom.akiqg6">Me emociona escuchar tus ideas!</h1>
           <textarea id="msg" placeholder="Write your message here..." required=""></textarea>
           <button type="submit" class="btn-wide" data-en="Send Message" data-i18n="custom.j87p2s">Enviar mensaje</button>
         </form>
-        <p class="contact-note" data-en="Or email me directly at&nbsp;<a href='mailto:hello@hunterwashiding.com'>hello@hunterwashiding.com</a>." data-i18n="custom.e52hqb">O envíame un correo a&nbsp;<a href="mailto:hello@hunterwashiding.com">Hello@hunterwashiding.com</a>.</p>
+        <p class="contact-note" data-en="Or email me directly at&amp;nbsp;&lt;a href=&quot;mailto:hello@hunterwashiding.com" data-i18n="custom.e52hqb">O envíame un correo a&nbsp;<a href="mailto:hello@hunterwashiding.com">Hello@hunterwashiding.com</a>.</p>
       </div>
     </div>
   </div>
@@ -1069,11 +1076,12 @@ document.getElementById('contact-form').addEventListener('submit', e => {
 
 
 
-<div id="ed-resize" style="display: none; top: 456.908px; left: 593.067px;"></div>
+<div id="ed-resize" style="display: block; top: 444.733px; left: 362px;"></div>
 <div id="ed-resize"></div>
 <div id="ed-resize"></div>
 <div id="ed-resize"></div><script src="assets/texture.js" defer=""></script>
 
+<div id="ed-resize"></div>
 <div id="ed-resize"></div>
 <div id="ed-resize"></div>
 <div id="ed-resize"></div>
