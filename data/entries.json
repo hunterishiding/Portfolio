@@ -617,6 +617,21 @@
         "role_en": "Shot and edited"
       },
       "subtitle_en": "Sometimes you have to get out of the classroom to understand where you come from."
+    },
+    "gal-0tuvrr": {
+      "type": "gallery",
+      "title": "Criminal de Escarlata",
+      "year": "2026",
+      "desc": "",
+      "cover": "",
+      "media": [],
+      "slug": "cde",
+      "subtitle": "El primer cortometraje de la serie",
+      "credits": {
+        "gear": [],
+        "role": "Capturé, Produje y edité",
+        "role_en": "Shot, Produced and edited"
+      }
     }
   }
 }
