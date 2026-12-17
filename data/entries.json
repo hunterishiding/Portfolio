@@ -624,7 +624,15 @@
       "year": "2026",
       "desc": "",
       "cover": "",
-      "media": [],
+      "media": [
+        {
+          "kind": "embed",
+          "url": "https://youtu.be/K1lXvZtIeHY",
+          "provider": "youtube",
+          "caption": "Watch the Making Of!",
+          "orient": ""
+        }
+      ],
       "slug": "cde",
       "subtitle": "El primer cortometraje de la serie",
       "credits": {
