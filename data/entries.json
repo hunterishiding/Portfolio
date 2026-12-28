@@ -620,16 +620,16 @@
     },
     "gal-0tuvrr": {
       "type": "gallery",
-      "title": "Criminal de Escarlata",
+      "title": "Criminal de Escarlata - Cortometraje",
       "year": "2026",
       "desc": "",
-      "cover": "",
+      "cover": "assets/criminal-de-escarlata-banner-hd-1-.jpg",
       "media": [
         {
           "kind": "embed",
           "url": "https://youtu.be/K1lXvZtIeHY",
           "provider": "youtube",
-          "caption": "Watch the Making Of!",
+          "caption": "Watch the Making of!",
           "orient": ""
         }
       ],
