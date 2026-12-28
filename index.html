@@ -1,67 +1,27 @@
 <!DOCTYPE html>
-<html lang="es"><head>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<html lang="en"><head>
 <meta charset="UTF-8">
+<script>/* Pretty addresses like /work/el-salvador live one folder deep, so point every relative link back at the site root. */if(/^\/(work|notes)\//.test(location.pathname))document.write('<base href="/">');</script><base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hunter — photographer, videographer, creative</title>
-<meta name="description" content="Hunter — photography and video from Tegucigalpa, Honduras.">
-<!-- Link preview (LinkedIn, Instagram DMs, WhatsApp, X, etc.) -->
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://hunterwashiding.com/">
-<meta property="og:site_name" content="Hunter">
-<meta property="og:title" content="Hunter — fotógrafo, videógrafo y comunicólogo">
-<meta property="og:description" content="Portafolio de fotografía y video desde Tegucigalpa, Honduras. Abierto a trabajo freelance y colaboraciones.">
-<meta property="og:image" content="https://hunterwashiding.com/assets/og-preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-  
+<title>Una Visita al Centro — Hunter</title>
+
 <!--
   ============================================================================
-  HUNTER / hunterwashiding.com
-  Single-file static site. No build step, no dependencies, no frameworks.
+  ENTRY PAGE — one template, two kinds of page
+  ============================================================================
 
-  HOW THIS FILE IS ORGANISED
-    1. CSS  — design tokens, then one block per page section
-    2. HTML — <header> nav, then one <section class="view"> per page
-    3. JS   — ~20 lines at the bottom that swap which section is visible
+  Every gallery collection and every blog post is rendered by this single file.
+  Which one you get depends on the id in the address:
 
-  HOW THE NAVIGATION WORKS
-    Every page lives in this one file as a <section class="view" id="...">.
-    Only the section with class "active" is displayed. Any element with a
-    data-view="gallery" attribute switches to that section when clicked, so
-    footer links and in-page buttons work the same way as the nav.
+      entry.html?id=gal-1     a photo/video collection
+      entry.html?id=note-1    a blog post
 
-  ADDING NEW WORK
-    Search this file for the word "COPY" — every repeatable block is marked
-    with a comment telling you exactly what to duplicate.
+  The content itself lives in data/entries.json. That means adding a new
+  collection or post never creates a new HTML file — it adds a record to the
+  JSON — so a design change here updates every entry page at once.
 
-  IMAGES
-    All images live in the assets/ folder next to this file. To swap one out,
-    drop a new file into assets/ and change the src="" — nothing else.
+  With vercel.json in place these also answer to tidy addresses:
+      /work/gal-1   and   /notes/note-1
   ============================================================================
 -->
 
@@ -71,1034 +31,570 @@
 <link rel="icon" href="assets/avatar.png">
 
 <style>
-/* ===========================================================================
-   1. DESIGN TOKENS
-   Colours sampled directly from the Canva export so the site matches it.
-   Change a value here and it updates everywhere on the site.
-   =========================================================================== */
+/* ---------------------------------------------------------------------------
+   Same tokens as index.html so the two pages stay visually identical.
+   --------------------------------------------------------------------------- */
 :root{
-  --pine-deep:#152019;   /* nav bar, footer, darkest buttons */
-  --pine:#1E2E23;        /* hero + dark section backgrounds */
-  --ink:#071E0C;         /* the near-black green on the big CTA buttons */
-  --cream:#E7E2D0;       /* light section backgrounds, body text on dark */
-  --sand:#D9D2BB;        /* the wordmark colour; muted text on dark */
-
-  /* Libre Franklin is the open-source Franklin Gothic that Canva used for
-     the headlines. Montserrat is the same family Canva used for body text. */
+  --pine-deep:#152019;
+  --pine:#1E2E23;
+  --ink:#071E0C;
+  --cream:#E7E2D0;
+  --sand:#D9D2BB;
   --display:'Libre Franklin','Helvetica Neue',Arial,sans-serif;
   --body:'Montserrat','Segoe UI',Helvetica,Arial,sans-serif;
-
-  --page:1180px;         /* max content width */
+  --page:1180px;
   --radius:12px;
 }
-
-/* ---------- Reset + base ---------- */
 *{box-sizing:border-box;}
 html{background:var(--pine-deep);}
-body{
-  margin:0;
-  background:var(--cream);
-  color:var(--pine-deep);
-  font-family:var(--body);
-  -webkit-font-smoothing:antialiased;
-}
-img{display:block; max-width:100%;}
+body{margin:0; background:var(--cream); color:var(--pine-deep);
+     font-family:var(--body); -webkit-font-smoothing:antialiased;}
+img,video{display:block; max-width:100%;}
 a{color:inherit; text-decoration:none;}
 button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
-
-/* Visible keyboard focus — do not remove, it is the only focus indicator. */
 :focus-visible{outline:2px solid var(--sand); outline-offset:3px; border-radius:4px;}
-
-/* Respect the OS "reduce motion" setting. */
-@media (prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
-}
-
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important; transition-duration:.01ms !important;}}
 .wrap{max-width:var(--page); margin:0 auto; padding:0 28px;}
 
+/* ---------- Nav ---------- */
+header{position:sticky; top:0; z-index:50; background:var(--pine-deep);}
+.nav-wrap{max-width:var(--page); margin:0 auto; display:flex; align-items:center;
+          justify-content:space-between; gap:24px; padding:14px 28px;}
+.nav-wrap .mark{height:26px; width:auto;}
+nav.links{display:flex; gap:26px; flex-wrap:wrap;}
+nav.links a{font-size:.92rem; color:var(--sand); opacity:.72; transition:opacity .2s ease;}
+nav.links a:hover{opacity:1;}
 
-/* ===========================================================================
-   2. STICKY NAV
-   =========================================================================== */
-header{
-  position:sticky; top:0; z-index:50;
-  background:var(--pine-deep);
+/* ---------- Header block ---------- */
+.entry-head{background:var(--pine); padding:52px 0 60px;}
+.back{font-size:.82rem; color:var(--sand); opacity:.8; display:inline-block; margin-bottom:26px;}
+.back:hover{opacity:1;}
+.entry-head .meta{font-size:.95rem; color:var(--cream); opacity:.85;}
+.entry-head h1{
+  font-family:var(--display); font-weight:900; letter-spacing:-.02em;
+  font-size:clamp(2.1rem,5.5vw,3.8rem); line-height:1.04;
+  color:var(--sand); margin:.12em 0 0; max-width:20ch;
 }
-.nav-wrap{
-  max-width:var(--page); margin:0 auto;
-  display:flex; align-items:center; justify-content:space-between;
-  gap:24px; padding:14px 28px;
-}
-.nav-wrap .mark{height:26px; width:auto;}   /* the HUNTER wordmark, top left */
+.entry-head .lede{font-size:1rem; line-height:1.6; color:var(--cream);
+                  max-width:60ch; margin:20px 0 0; opacity:.92;}
+.entry-head .subtitle{font-size:1.05rem; color:var(--sand); opacity:.85; margin:8px 0 0;}
 .lang-btn{font-size:.76rem; color:var(--sand); opacity:.75; border:1px solid rgba(231,226,208,.35);
   border-radius:6px; padding:4px 10px; flex:none; background:none;}
 .lang-btn:hover{opacity:1; background:rgba(231,226,208,.08);}
+.entry-head .wrap.has-credits{display:grid; grid-template-columns:minmax(0,1fr) minmax(270px,380px);
+  gap:24px 64px; align-items:end;}
 
-nav.links{display:flex; gap:26px; flex-wrap:wrap;}
-nav.links button{
-  font-size:.92rem; color:var(--sand);
-  padding:2px 0; opacity:.72;
-  transition:opacity .2s ease;
-}
-nav.links button:hover{opacity:1;}
-nav.links button.active{opacity:1; font-weight:600; color:var(--cream);}
+/* "Behind the shoot" box: what I did + the gear I used. Data lives in entry.credits. */
+.credits{background:rgba(231,226,208,.06); border:1px solid rgba(231,226,208,.16);
+  border-radius:var(--radius); padding:22px 26px 14px;}
+.credits-title{font-family:var(--body); font-size:.72rem; font-weight:600; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--sand); opacity:.7; margin:0 0 12px;}
+.credits-role{font-family:var(--display); font-weight:800; font-size:1.3rem; line-height:1.2;
+  letter-spacing:-.01em; color:var(--cream); margin:0 0 14px;}
+.credits-list{margin:0;}
+.credits-list > div{display:flex; justify-content:space-between; align-items:baseline; gap:18px;
+  padding:10px 0; border-top:1px solid rgba(231,226,208,.13); font-size:.92rem; line-height:1.35;}
+.credits-list dt{color:var(--sand); opacity:.72; flex:none;}
+.credits-list dd{margin:0; color:var(--cream); text-align:right;}
+.banner{width:100%; aspect-ratio:21/9; object-fit:cover; border-radius:6px; margin:26px 0 0;}
 
+/* ---------- Collection grid ---------- */
+.collection{background:var(--pine); padding:0 0 90px;}
+/* Masonry. Columns are a grid; each item is given a row span matching its own
+   height by the script below, so tall and wide media pack with no gaps. */
+.media-grid{display:grid; grid-template-columns:repeat(3,1fr);
+            grid-auto-rows:8px; column-gap:18px; align-items:start;}
+.m-item{margin:0; grid-row-end:span 30;}
+.m-item.full{grid-column:1 / -1;}
+/* A collection made only of embeds is centered instead of hugging the left column. */
+.media-grid.embeds-only{display:flex; flex-wrap:wrap; justify-content:center; gap:28px 22px;}
+.embeds-only .m-item{grid-row-end:auto !important; width:min(360px,100%); flex:0 0 auto;}
+.embeds-only .m-item.prov-youtube{width:min(760px,100%);}
+.embeds-only .m-item figcaption{text-align:center;}
+.m-item.half{grid-column:span 2;}
+.m-item img,
+.m-item video{width:100%; border-radius:6px; object-fit:cover; background:rgba(231,226,208,.07);}
+.m-item figcaption{font-size:.78rem; color:var(--cream); opacity:.75; margin-top:8px;}
+.embed-wrap{position:relative; width:100%; aspect-ratio:16/9; border-radius:6px; overflow:hidden;
+  background:rgba(231,226,208,.07); display:flex; align-items:center; justify-content:center;}
+.embed-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+.embed-wrap.instagram{aspect-ratio:auto; background:none; display:block; overflow:visible;}
+.embed-wrap.instagram .ig-frame{position:static; display:block; width:100%; max-width:360px; min-width:0;
+  height:680px; margin:0 auto; border:0; border-radius:10px; background:#fff;
+  box-shadow:0 8px 28px rgba(0,0,0,.35);}
+.embed-wrap.instagram .ig-open{display:block; width:max-content; margin:12px auto 0; padding:7px 16px;
+  border:1px solid rgba(231,226,208,.35); border-radius:999px; text-decoration:none; font-size:.8rem;
+  color:var(--cream); opacity:.85; transition:opacity .2s, background .2s;}
+.embed-wrap.instagram .ig-open:hover{opacity:1; background:rgba(231,226,208,.1);}
+.embed-wrap a{color:var(--sand); text-decoration:underline; font-size:.85rem;}
 
-/* ===========================================================================
-   3. PAGE SWITCHING
-   Only one .view is visible at a time — the JS at the bottom toggles .active.
-   =========================================================================== */
-section.view{display:none;}
-section.view.active{display:block;}
-
-
-/* ===========================================================================
-   4. HOME — hero
-   Dark green band: pixel avatar on the left, wordmark lockup on the right.
-   =========================================================================== */
-.hero{background:var(--pine); padding:6px 0 0; overflow:hidden;}
-/* The avatar and the wordmark lockup are centred TOGETHER on the page, the
-   way the Canva design has them, instead of the avatar hugging the left edge
-   and the lockup floating in whatever space was left over. */
-.hero-inner{
-  max-width:var(--page); margin:0 auto;
-  display:flex; justify-content:center; align-items:flex-end;
-  gap:clamp(24px,6vw,90px); padding:0 28px;
+/* ---------- Blog post body ---------- */
+.post{background:var(--cream); padding:56px 0 100px;}
+.post-body{max-width:68ch; margin:0 auto;}
+.post-body h2{font-family:var(--display); font-weight:800; font-size:1.6rem;
+              margin:38px 0 12px; color:var(--pine);}
+.post-body h3{font-family:var(--display); font-weight:700; font-size:1.2rem;
+              margin:30px 0 10px; color:var(--pine);}
+.post-body p{font-size:1rem; line-height:1.75; margin:0 0 18px;}
+.post-body blockquote{
+  margin:26px 0; padding:4px 0 4px 22px;
+  border-left:3px solid var(--pine); font-size:1.05rem; line-height:1.6;
 }
-/* Sits flush on the bottom edge of the green band, as in the Canva file */
-.hero-avatar{width:clamp(160px,24vw,300px); height:auto; flex:0 0 auto; align-self:flex-end; margin-bottom:-6px;}
-/* The lockup is vertically centred in the band; the avatar stays on the floor */
-.hero-copy{flex:0 1 auto; align-self:center; text-align:center; padding:24px 0;}
-.hero-copy .greeting{
-  font-family:var(--display); font-weight:800;
-  font-size:clamp(1.3rem,2.6vw,1.9rem);
-  color:var(--cream); margin:0 0 .4em;   /* breathing room above the wordmark, like the role line below it */
-}
-.hero-copy .wordmark{
-  width:clamp(240px,42vw,460px); height:auto; margin:0 auto;
-}
-.hero-copy .role{
-  font-size:clamp(.72rem,1.3vw,.86rem); font-weight:600;
-  color:var(--cream); margin:.4em 0 0; letter-spacing:.01em;
-}
-
-
-/* ===========================================================================
-   5. HOME — "Welcome to my world" + the photo grid (bento)
-   =========================================================================== */
-.welcome{background:var(--cream); padding:34px 0 46px;}
-.welcome-head{text-align:center; margin-bottom:22px;}
-.welcome-head h2{
-  font-family:var(--display); font-weight:800;
-  font-size:clamp(1.6rem,3.4vw,2.2rem);
-  color:var(--pine-deep); margin:0;
-}
-.welcome-head p{
-  font-size:.82rem; font-weight:700;
-  color:var(--pine-deep); margin:.3em 0 0;
-}
-
-/* Proportions taken from the Canva layout: a wide left column holding one
-   large card above two small ones, and a narrow tall card on the right. */
-.bento{display:grid; grid-template-columns:2.2fr 1fr; gap:16px; aspect-ratio:1.86;}
-.bento-left{display:grid; grid-template-rows:1.75fr 1fr; gap:16px;}
-.bento-left-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
-
-.tile{
-  position:relative; overflow:hidden; min-height:0; min-width:0;
-  border:2px solid var(--pine-deep);
-  border-radius:var(--radius);
-  min-height:120px;
-}
-.tile img{width:100%; height:100%; object-fit:cover;}
-/* Caption sits bottom-left over the photo, with a soft scrim for legibility */
-.tile figcaption{
-  position:absolute; left:12px; bottom:10px; right:12px;
-  font-weight:700; color:#fff;
-  text-shadow:0 1px 6px rgba(0,0,0,.65);
-}
-.tile.lg figcaption{font-size:1.05rem;}
-.tile.sm figcaption{font-size:.78rem;}
-
-/* The full-width dark button under the grid */
-.btn-wide{
-  display:block; width:100%; margin-top:16px;
-  background:var(--ink); color:var(--cream);
-  border-radius:var(--radius);
-  padding:16px; font-weight:700; font-size:.95rem;
-  transition:background .2s ease;
-}
-.btn-wide:hover{background:var(--pine);}
-
-
-/* ===========================================================================
-   6. HOME — dark "shooting to editing" band with the software icons
-   =========================================================================== */
-.band{background:var(--pine-deep); padding:72px 0;}
-.band-inner{
-  display:grid; grid-template-columns:.8fr 1.2fr;
-  gap:56px; align-items:center;
-}
-/* The olive blob is a transparent PNG from the Canva file; the four app
-   icons are absolutely positioned on top of it in a 2x2. */
-.blob-stack{position:relative; width:100%; max-width:330px; margin:0 auto;}
-.blob-stack .blob{width:100%; transform:scale(1.4);}   /* grows the blob around its centre, so the icons sit inside it, not on its edge; no layout shift */
-.icon-grid{
-  position:absolute; inset:0;
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:12px; place-content:center;
-  padding:0 24%;
-}
-.icon-grid img{width:100%; border-radius:12px;}
-
-.band-copy h2{
-  font-family:var(--display); font-weight:800;
-  font-size:clamp(1.7rem,3.5vw,2.45rem); line-height:1.12;
-  color:var(--cream); margin:0 0 16px;
-}
-.band-copy p{
-  font-size:.92rem; line-height:1.6; color:var(--cream);
-  max-width:52ch; margin:0 0 26px;
-}
-/* Cream button used on dark backgrounds */
-.btn-light{
-  display:block; width:100%; max-width:400px;
-  background:var(--sand); color:var(--pine-deep);
-  border-radius:8px; padding:13px;
-  font-weight:700; font-size:.88rem;
-  transition:background .2s ease;
-}
-.btn-light:hover{background:var(--cream);}
-
-
-/* ===========================================================================
-   7. HOME — "Come say hi." closing block
-   =========================================================================== */
-.sayhi{background:var(--cream); padding:70px 0 84px; text-align:center;}
-.sayhi h2{
-  font-family:var(--display); font-weight:800;
-  font-size:clamp(1.8rem,3.6vw,2.3rem);
-  color:var(--pine-deep); margin:0 0 14px;
-}
-.sayhi p{
-  font-size:.86rem; line-height:1.6; max-width:62ch;
-  margin:0 auto 26px; color:var(--pine-deep);
-}
-.btn-dark{
-  display:inline-block;
-  background:var(--ink); color:var(--cream);
-  border-radius:8px; padding:13px 46px;
-  font-weight:700; font-size:.9rem;
-  transition:background .2s ease;
-}
-.btn-dark:hover{background:var(--pine);}
-
-
-/* ===========================================================================
-   8. GALLERY
-   =========================================================================== */
-.gallery-page{background:var(--pine); min-height:80vh; padding:56px 0 90px;}
-.gallery-page h1{
-  font-family:var(--display); font-weight:900;
-  font-size:clamp(2.8rem,9vw,6.2rem); line-height:1;
-  color:var(--sand); margin:0 0 64px; text-align:center;
-  letter-spacing:-.02em;
-}
-.gallery-grid{
-  display:grid; grid-template-columns:repeat(3,1fr);
-  gap:60px 46px;
-}
-.g-item .year{
-  font-size:1.05rem; color:var(--cream); opacity:.85; display:block;
-}
-.g-item h3{
-  font-family:var(--display); font-weight:700;
-  font-size:1.08rem; color:var(--cream); margin:.1em 0 14px;
-}
-.g-item img,
-.g-item .placeholder-img{
-  width:100%; aspect-ratio:16/10; object-fit:cover;
-  border-radius:4px; background:rgba(231,226,208,.07);
-}
-/* Empty image slot. Delete the div and drop an <img> in its place. */
-.placeholder-img{
-  display:flex; align-items:center; justify-content:center;
-  border:1px dashed rgba(231,226,208,.35);
-  font-size:.75rem; color:rgba(231,226,208,.55);
-}
-.placeholder-img::after{content:'photo goes here';}
-.notes-page .placeholder-img{
-  border-color:rgba(21,32,25,.3); color:rgba(21,32,25,.5);
-}
-.g-item p{
-  font-size:.83rem; line-height:1.55;
-  color:var(--cream); opacity:.88; margin:14px 0 0;
+.post-body ul,.post-body ol{line-height:1.75; padding-left:22px; margin:0 0 18px;}
+.post-body a{text-decoration:underline;}
+.post-body figure{margin:30px 0;}
+.post-body figure img,
+.post-body figure video{width:100%; border-radius:8px;}
+.post-body figure figcaption{font-size:.78rem; opacity:.7; margin-top:8px; text-align:center;}
+/* Attachment width, set per figure in the editor */
+.post-body figure.w-narrow{max-width:62%; margin-left:auto; margin-right:auto;}
+.post-body figure.w-wide{
+  width:min(var(--page), 100vw - 56px);
+  margin-left:50%; transform:translateX(-50%);
 }
 
+/* ---------- Empty state ---------- */
+.empty{
+  text-align:center; padding:70px 20px; border-radius:10px;
+  border:1px dashed rgba(231,226,208,.35); color:var(--cream); opacity:.7;
+  font-size:.9rem;
+}
+.post .empty{border-color:rgba(21,32,25,.3); color:var(--pine-deep);}
 
-/* ===========================================================================
-   9. ABOUT
-   =========================================================================== */
-.about-top{background:var(--pine); padding:52px 0 64px;}
-.about-top-inner{
-  max-width:var(--page); margin:0 auto; padding:0 28px;
-  display:grid; grid-template-columns:.95fr 1.05fr; gap:48px; align-items:start;
-}
-.about-portrait{
-  width:100%; max-width:480px; aspect-ratio:4/5; object-fit:cover;
-  justify-self:center;
-  background:rgba(231,226,208,.07); border-radius:4px;
-  display:flex; align-items:center; justify-content:center;
-  border:1px dashed rgba(231,226,208,.35);
-  font-size:.78rem; color:rgba(231,226,208,.55);
-}
-.about-portrait:empty::after{content:'portrait goes here';}
-img.about-portrait{border:none;}
-/* Two label/text rows separated by hairline rules, matching the Canva page */
-.about-row{
-  display:grid; grid-template-columns:150px 1fr; gap:24px;
-  border-top:1px solid rgba(231,226,208,.45);
-  padding:16px 0 34px;
-}
-.about-row .label{
-  font-size:.72rem; font-weight:700; letter-spacing:.14em;
-  color:var(--cream); text-transform:uppercase;
-}
-.about-row p{
-  font-size:.87rem; line-height:1.62; color:var(--cream);
-  margin:0 0 12px; max-width:62ch;
-}
-.about-row p:last-child{margin-bottom:0;}
-
-.about-bottom{background:var(--cream); padding:70px 0 90px;}
-.about-bottom-inner{
-  display:grid; grid-template-columns:.85fr 1.15fr; gap:56px;
-}
-.about-bottom h2{
-  font-family:var(--display); font-weight:900;
-  font-size:clamp(2rem,4.5vw,3rem);
-  color:var(--pine); margin:0 0 20px;
-}
-.about-bottom .intro{font-size:.95rem; line-height:1.65; max-width:42ch; margin:0;}
-
-.cred{border-top:1px solid rgba(21,32,25,.5); padding:14px 0 22px;}
-.cred:last-child{border-bottom:1px solid rgba(21,32,25,.5);}
-.cred h3{font-size:.9rem; font-weight:700; margin:0 0 4px; color:var(--pine-deep);}
-.cred p{font-size:.85rem; line-height:1.5; margin:0; color:rgba(21,32,25,.78);}
-
-
-/* ===========================================================================
-   10. FIELD NOTES
-   =========================================================================== */
-.notes-page{background:var(--cream); padding:56px 0 90px; min-height:80vh;}
-.notes-page h1{
-  font-family:var(--display); font-weight:900;
-  font-size:clamp(2.2rem,5vw,3.2rem);
-  color:var(--pine); margin:0 0 44px;
-}
-.notes-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:56px 40px;}
-.note img,
-.note .placeholder-img{
-  width:100%; aspect-ratio:16/10; object-fit:cover;
-  background:rgba(21,32,25,.12); border-radius:2px;
-}
-.note h3{font-size:.95rem; font-weight:700; line-height:1.35; margin:16px 0 8px;}
-.note .source{
-  font-size:.72rem; font-weight:700; letter-spacing:.09em;
-  text-transform:uppercase; color:var(--pine-deep); display:block;
-}
-.note p{font-size:.84rem; line-height:1.55; margin:12px 0 18px; color:rgba(21,32,25,.82);}
-.btn-outline{
-  display:inline-block;
-  border:1px solid rgba(21,32,25,.45); border-radius:6px;
-  padding:9px 24px; font-size:.84rem; background:transparent;
-  transition:background .2s ease,border-color .2s ease;
-}
-.btn-outline:hover{background:rgba(21,32,25,.07); border-color:var(--pine-deep);}
-
-
-/* ===========================================================================
-   11b. LINKS OUT TO ENTRY PAGES
-   Each gallery entry and field note has its own page at entry.html?id=...
-   The whole cover photo is clickable; the button underneath is the same link.
-   =========================================================================== */
-.tile-link{position:absolute; inset:0; z-index:2;}          /* covers a home tile */
-.tile-link:focus-visible{outline:2px solid var(--cream); outline-offset:-4px;}
-.g-item .cover-link,
-.note .cover-link{display:block; cursor:pointer;}
-.g-open{margin-top:14px; color:var(--cream); border-color:rgba(231,226,208,.45);}
-.g-open:hover{background:rgba(231,226,208,.1); border-color:var(--cream);}
-
-/* Any image the editor has given a crop keeps its framing on every screen. */
-img[style*="aspect-ratio"]{object-fit:cover; width:100%;}
-
-
-/* ===========================================================================
-   11c. SCROLL ANIMATIONS
-   Elements carrying data-anim start hidden and are revealed once when they
-   scroll into view. Remove the attribute to turn an animation off.
-   =========================================================================== */
-@media (prefers-reduced-motion:no-preference){
-  [data-anim]{opacity:0; transition:opacity .7s ease, transform .7s ease;}
-  [data-anim="fade"]     {}
-  [data-anim="up"]       {transform:translateY(26px);}
-  [data-anim="left"]     {transform:translateX(-26px);}
-  [data-anim="right"]    {transform:translateX(26px);}
-  [data-anim="zoom"]     {transform:scale(.94);}
-  [data-anim].shown{opacity:1; transform:none;}
-}
-
-
-/* ===========================================================================
-   11. CONTACT
-   =========================================================================== */
-.contact-page{background:var(--cream); padding:48px 0 90px; min-height:80vh;}
-.contact-inner{
-  display:grid; grid-template-columns:.75fr 1.25fr;
-  gap:48px; align-items:center;
-}
-.contact-avatar{width:100%; max-width:360px; margin:0 auto;}
-.contact-page h1{
-  font-family:var(--display); font-weight:900;
-  font-size:clamp(2.6rem,7vw,5rem); line-height:1.02;
-  color:var(--pine); margin:0 0 34px; letter-spacing:-.02em;
-}
-.contact-page textarea{
-  width:100%; min-height:250px; resize:vertical;
-  background:transparent; color:var(--pine-deep);
-  border:3px solid var(--pine); border-radius:14px;
-  padding:18px 20px; font-family:var(--body); font-size:.95rem;
-}
-.contact-page textarea::placeholder{color:rgba(21,32,25,.6);}
-.contact-page .btn-wide{margin-top:14px;}
-.contact-note{font-size:.8rem; margin:14px 0 0; color:rgba(21,32,25,.7);}
-.contact-note a{text-decoration:underline;}
-
-
-/* ===========================================================================
-   12. FOOTER
-   =========================================================================== */
+/* ---------- Footer ---------- */
 footer{background:var(--pine-deep); padding:18px 0;}
-.footer-inner{
-  max-width:var(--page); margin:0 auto; padding:0 28px;
-  display:flex; align-items:center; justify-content:space-between; gap:20px;
-}
+.footer-inner{max-width:var(--page); margin:0 auto; padding:0 28px;
+              display:flex; align-items:center; justify-content:space-between; gap:20px;}
 .footer-inner .mark{height:24px; width:auto;}
 .footer-links{display:flex; gap:30px;}
-.footer-links a,
-.footer-links button{
-  color:var(--sand); font-size:.88rem; text-decoration:underline;
+.footer-links a{color:var(--sand); font-size:.88rem; text-decoration:underline;}
+
+/* ---------- Animations ---------- */
+@media (prefers-reduced-motion:no-preference){
+  [data-anim]{opacity:0; transition:opacity .7s ease, transform .7s ease;}
+  [data-anim="up"]   {transform:translateY(26px);}
+  [data-anim="left"] {transform:translateX(-26px);}
+  [data-anim="right"]{transform:translateX(26px);}
+  [data-anim="zoom"] {transform:scale(.94);}
+  [data-anim].shown  {opacity:1; transform:none;}
 }
 
-
-/* ===========================================================================
-   13. RESPONSIVE
-   Two breakpoints: tablet collapses the 3-column grids, mobile stacks
-   everything into a single column.
-   =========================================================================== */
 @media (max-width:900px){
-  .gallery-grid,
-  .notes-grid{grid-template-columns:repeat(2,1fr); gap:44px 32px;}
-  .band-inner,
-  .about-top-inner,
-  .about-bottom-inner,
-  .contact-inner{grid-template-columns:1fr; gap:36px;}
-  .about-portrait{max-width:380px; justify-self:start;}
-  .blob-stack{max-width:260px;}
-  .btn-light{max-width:none;}
+  .entry-head .wrap.has-credits{grid-template-columns:1fr; gap:34px;}
+  .media-grid{grid-template-columns:repeat(2,1fr);}
+  .m-item.half{grid-column:span 1;}
+  .post-body figure.w-wide{width:auto; margin-left:0; transform:none;}
 }
-
 @media (max-width:640px){
-  .wrap,
-  .nav-wrap,
-  .hero-inner,
-  .about-top-inner,
-  .footer-inner{padding-left:18px; padding-right:18px;}
-
+  .wrap,.nav-wrap,.footer-inner{padding-left:18px; padding-right:18px;}
   .nav-wrap{flex-direction:column; align-items:flex-start; gap:10px;}
-  nav.links{gap:18px;}
-  nav.links button{font-size:.85rem;}
-
-  /* Hero: avatar above the wordmark instead of beside it */
-  .hero-inner{flex-direction:column; align-items:center; gap:14px;}
-  .hero-avatar{width:150px; margin-bottom:0; align-self:center;}
-  .hero-copy{padding:0 0 32px;}
-
-  /* Photo grid: one card per row, tall basketball card first out of the way */
-  .bento{aspect-ratio:auto;}          /* must be reset, or the stacked tiles overflow */
-  .bento,
-  .bento-left,
-  .bento-left-row{grid-template-columns:1fr; grid-template-rows:auto;}
-  .tile{aspect-ratio:16/10;}
-  .tile.tall{aspect-ratio:3/4;}
-
-  .gallery-grid,
-  .notes-grid{grid-template-columns:1fr;}
-  .about-row{grid-template-columns:1fr; gap:10px;}
+  .media-grid{grid-template-columns:1fr;}
+  .post-body figure.w-narrow{max-width:none;}
   .footer-inner{flex-direction:column; align-items:flex-start; gap:14px;}
-  .footer-links{gap:22px;}
 }
 </style>
 </head>
 
 <body>
 
-<!-- ===========================================================================
-     STICKY NAV
-     Each button's data-view value must match the id of a <section> below.
-     =========================================================================== -->
 <header>
   <div class="nav-wrap">
-    <button data-view="home" aria-label="Hunter — go to home">
-      <img class="mark" src="assets/hunter-wordmark.png" alt="Hunter">
-    </button>
+    <a href="index.html"><img class="mark" src="assets/hunter-wordmark.png" alt="Hunter"></a>
     <nav class="links">
-      <button data-view="home" data-label="nav-home" data-en="home" class="active">inicio</button>
-      <button data-view="gallery" data-label="nav-gallery" data-en="gallery" class="">galería</button>
-      <button data-view="about" data-label="nav-about" data-en="about">sobre mí</button>
-      <button data-view="notes" data-label="nav-notes" data-en="field notes">bitácora</button>
-      <button data-view="contact" data-label="nav-contact" data-en="contact">contacto</button>
+      <a href="index.html#home" data-label="nav-home">inicio</a>
+      <a href="index.html#gallery" data-label="nav-gallery">galería</a>
+      <a href="index.html#about" data-label="nav-about">sobre mí</a>
+      <a href="index.html#notes" data-label="nav-notes">bitácora</a>
+      <a href="index.html#contact" data-label="nav-contact">contacto</a>
     </nav>
     <button id="langBtn" class="lang-btn" type="button" aria-label="Switch language">ES</button>
   </div>
 </header>
 
-
-<!-- ===========================================================================
-     PAGE: HOME
-     =========================================================================== -->
-<section class="view active" id="home">
-
-  <!-- Hero -->
-  <div class="hero shown">
-    <div class="hero-inner">
-      <img class="hero-avatar" src="assets/avatar.png" alt="Pixel-art portrait of Hunter holding a camera">
-      <div class="hero-copy">
-        <p data-i18n="home.greeting" class="greeting" data-en="Hey, I'm">Hey, I'm</p>
-        <img class="wordmark" src="assets/hunter-wordmark.png" alt="Hunter">
-        <p data-i18n="home.role" class="role" data-en="photographer, videographer, comunicator and creative">fotografo, videografo, comunicólogo y creativo</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Featured photo grid -->
-  <div class="welcome">
-    <div class="wrap">
-      <div class="welcome-head">
-        <h2 data-i18n="home.welcome-title" data-en="Welcome to my world">Bienvenido a mi mundo</h2>
-        <p data-i18n="home.welcome-sub" data-en="click on anything and enjoy">haz click y disfruta</p>
-      </div>
-
-      <div class="bento">
-        <div class="bento-left">
-
-          <!-- TILE — the large one. Swap src and figcaption to change it. -->
-          <figure class="tile lg shown" data-entry="gal-hy8q78" style="margin:0" data-anim="zoom">
-            <a class="tile-link" href="/work/unavisitaalcentro" aria-label="Open collection"></a>
-            <img src="assets/screenshot-2026-11-14-184450.png" alt="XV del CAM — crowd on a walkway above a piñata">
-            <figcaption data-i18n="home.caption-cam" data-en="CAM's XV aniversary">Una Visita al Centro</figcaption>
-          </figure>
-
-          <div class="bento-left-row">
-            <!-- TILE — small. COPY one of these two <figure> blocks to add another. -->
-            <figure class="tile sm shown" data-entry="gal-6" style="margin:0" data-anim="zoom">
-              <a class="tile-link" href="/work/ai-vs-machine" aria-label="Open collection"></a>
-            <img src="assets/ai-vs-machine.jpg" alt="Boxer resting in the corner of a ring during a shoot">
-              <figcaption>AI vs Machine</figcaption>
-            </figure>
-
-            <figure class="tile sm shown" data-entry="gal-3" style="margin:0" data-anim="zoom">
-              <a class="tile-link" href="/work/aniversario-cam" aria-label="Open collection"></a>
-            <img src="assets/xv-del-cam.jpg" alt="Pigeons taking flight outside a church in El Salvador" style="object-position:62% 100%">
-              <figcaption>XV Aniversario del CAM</figcaption>
-            </figure>
-          </div>
+<main id="main">
+    <div class="entry-head">
+      <div class="wrap has-credits">
+        <div class="head-text">
+          <a class="back" href="/work" data-en="">← back to gallery</a>
+          <div class="meta">2026</div>
+          <h1>Una Visita al Centro</h1>
+          <p class="subtitle">A veces hay que salir del salón para entender de dónde venimos. 🇭🇳</p>
+          
         </div>
-
-        <!-- TILE — the tall right-hand one -->
-        <figure class="tile lg tall shown" data-entry="tile-bb" style="margin:0" data-anim="zoom">
-          <a class="tile-link" href="/work/basketball" aria-label="Open collection"></a>
-            <img src="assets/basketball.jpg" alt="Basketball player driving to the basket mid-air" style="object-position:0% 0%">
-          <figcaption data-i18n="home.caption-basketball" data-en="Copa Jaguar 3v3 Basket">Copa Jaguar 3v3 Basket</figcaption>
-        </figure>
-      </div>
-
-      <button class="btn-wide" data-view="gallery" data-i18n="home.btn-work" data-en="Click here to see all my work">Haz click aquí para ver todo mi trabajo</button>
-    </div>
-  </div>
-
-  <!-- Dark band: software icons + intro -->
-  <div class="band">
-    <div class="wrap band-inner">
-      <div class="blob-stack">
-        <img class="blob" src="assets/blob.png" alt="">
-        <div class="icon-grid">
-          <img src="assets/icon-premiere.png" alt="Adobe Premiere Pro">
-          <img src="assets/icon-artlist.png" alt="Artlist">
-          <img src="assets/icon-davinci.png" alt="DaVinci Resolve">
-          <img src="assets/icon-photoshop.png" alt="Adobe Photoshop">
-        </div>
-      </div>
-
-      <div class="band-copy">
-        <h2 data-i18n="home.band-title" data-en="From shooting to editing,&lt;br&gt;and everything in between.">Desde el rodaje a la edición,<br>y todo lo que hay en medio&nbsp;</h2>
-        <p data-i18n="home.band-text" data-en="Most of what I create starts as an excuse to grab a camera, then it turns into something I want to keep telling people about.">La mayoría de lo que hago surge como una excusa para tomar la cámara, y luego se transforma en algo de lo que no puedo parar de hablar.</p>
-        <button class="btn-light" data-view="about" data-i18n="home.btn-about" data-en="Read more about me">Conoce más sobre mí</button>
+        <aside class="credits shown" data-anim="up">
+      <h2 class="credits-title">Detrás de cámaras</h2>
+      <p class="credits-role">Capturé y edité</p>
+      <dl class="credits-list"><div><dd>Sony FX3</dd></div></dl>
+    </aside>
       </div>
     </div>
-  </div>
-
-  <!-- Closing call to action -->
-  <div class="sayhi">
-    <div class="wrap">
-      <h2 data-i18n="home.sayhi-title" data-en="Come say hi.">Ven a saludar</h2>
-      <p data-i18n="home.sayhi-text" data-en="Open to freelance work, collaborations, and anyone who wants to talk about cameras, ecosystems and a bunch of other stuff.">Abierto a trabajo freelance, colaboraciones y a cualquiera que quiera hablar sobre cámaras, ecosistemas y muchos otros temas.</p>
-      <button class="btn-dark" data-view="contact" data-i18n="home.btn-contact" data-en="Get in Touch">Ponte en contacto</button>
+    
+    <div class="collection">
+      <div class="wrap">
+        <div class="media-grid embeds-only">
+    <figure class="m-item  prov-instagram" style="grid-row-end: span 93;">
+      <div class="embed-wrap instagram">
+      <iframe class="ig-frame" src="https://www.instagram.com/reel/DfvibBlu0fc/embed/" title="Instagram post" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <a class="ig-open" href="https://www.instagram.com/reel/DfvibBlu0fc/" target="_blank" rel="noopener">Watch on Instagram ↗</a>
     </div>
-  </div>
-</section>
-
-
-<!-- ===========================================================================
-     PAGE: GALLERY
-     Placeholder entries — replace the year, title, image and description in
-     each block with a real project.
-     =========================================================================== -->
-<section class="view" id="gallery">
-  <div class="gallery-page">
-    <div class="wrap">
-      <h1 data-i18n="gallery.title" data-en="This is my work.">Esto es lo que hago.</h1>
-
-      <div class="gallery-grid">
-
-        <!-- GALLERY ITEM — copy this whole <article> block to add a new one.
-             Replace the <div class="placeholder-img"> with:
-             <img src="assets/your-photo.jpg" alt="Describe the photo"> -->
-        <article class="g-item" data-entry="gal-hy8q78">
-  <span class="year">2026</span>
-  <h3>Una Visita al Centro</h3>
-  <img alt="" src="assets/screenshot-2026-11-14-184450.png">
-  <p>A veces hay que salir del salón para entender de dónde venimos. 🇭🇳</p>
-  <a class="btn-outline g-open" href="/work/unavisitaalcentro">View collection</a>
-</article><article class="g-item" data-entry="gal-oyqtba">
-  <span class="year">2026</span>
-  <h3 data-en="Sin Señal - Short film" data-i18n="custom.w4itd8">Sin Señal - Cortometraje</h3>
-  <img alt="" src="assets/thumbnail.png">
-  <p data-en="Once signal is lost, how do we rescue connection?" data-i18n="custom.dxj8un">Cuando la señal desaparece, ¿Cómo rescataremos la conexión?</p>
-  <a class="btn-outline g-open" href="/work/sinsenal">View collection</a>
-</article><article class="g-item" data-entry="gal-qcx1zz">
-          <span class="year">2026</span>
-          <h3>ENFOCUS 2026</h3>
-          <img alt="" src="assets/screenshot-2026-09-19-195539.png" style="aspect-ratio:16 / 9; object-position:100% 100%">
-          <p data-i18n="gallery.gal-qcx1zz.desc" data-en="Awards ceremony at UNITEC...
-It's our version of the Oscars">Ceremonia de Premiación de la carrera de Comunicación Estratégica y Audiovisual de UNITEC.</p>
-          <a data-i18n="gallery.gal-qcx1zz.link" class="btn-outline g-open" href="/work/enfocus-2026" data-en="View collection">Ver galería</a>
-        </article>
-
-        <article class="g-item" data-entry="tile-bb">
-          <span class="year">2026</span>
-          <h3>Basketball Copa Jaguar</h3>
-          <img alt="" src="assets/basketball.jpg" style="aspect-ratio:16 / 9; object-position:100% 43%">
-          <p data-i18n="gallery.tile-bb.desc" data-en="An idea that turned into reality exactly how I imagined it.">Una idea que se volvió realidad exactamente como la imaginaba.</p>
-          <a data-i18n="gallery.tile-bb.link" class="btn-outline g-open" href="/work/basketball" data-en="View collection">Ver galería</a>
-        </article>
-        <!-- END GALLERY ITEM -->
-
-        <article class="g-item" data-entry="gal-2">
-          <span class="year">2026</span>
-          <h3>X Aniversario de Gastronomía</h3>
-          <img alt="" src="assets/screenshot-2026-09-15-153907.png" style="object-position:50% 50%; aspect-ratio:16 / 9">
-          <p data-i18n="gallery.gal-2.desc" data-en="Chefs and Cooks celebrate their anniversary... What does &quot;PDI&quot; mean to you?">Chefs y cocineros celebran su aniversario...<br>¿Qué significa para ti "PDI"?</p>
-          <a data-i18n="gallery.gal-2.link" class="btn-outline g-open" href="/work/aniversario-gastro" data-en="View collection">Ver galería</a>
-        </article>
-
-        <article class="g-item" data-entry="gal-3">
-          <span class="year">2026</span>
-          <h3>XV Aniversario del CAM</h3>
-          <img alt="" src="assets/xv-del-cam.jpg" style="aspect-ratio:16 / 9; object-position:50% 50%">
-          <p data-i18n="gallery.gal-3.desc" data-en="Celebrating the place that has given me the tools for most of my video work!!!">Celebrando el lugar que me ha dado las herramientas para la mayoría de mi trabajo!!!</p>
-          <a data-i18n="gallery.gal-3.link" class="btn-outline g-open" href="/work/aniversario-cam" data-en="View collection">Ver galería</a>
-        </article>
-
-        <article class="g-item" data-entry="tile-sv">
-          <span class="year">2026</span>
-          <h3>El Salvador</h3>
-          <img alt="" src="assets/dsc-2069.jpg" style="object-position:100% 0%; aspect-ratio:16 / 9">
-          <p data-i18n="gallery.tile-sv.desc" data-en="Current challenge: Capture the most beautiful things we see on this family trip">¿El reto? Capturar lo más bonito que veamos en este viaje familiar</p>
-          <a data-i18n="gallery.tile-sv.link" class="btn-outline g-open" href="/work/el-salvador" data-en="View collection">Ver galería</a>
-        </article>
-
-        <article class="g-item" data-entry="gal-5">
-          <span class="year">2026</span>
-          <h3>El Picacho</h3>
-          <img alt="" src="assets/dsc-1624.jpg" style="aspect-ratio:16 / 9; object-position:50% 50%">
-          <p data-i18n="gallery.gal-5.desc" data-en="Highlights from a Youth Group Activity">Highlights de un viaje de Pastoral Juvenil</p>
-          <a data-i18n="gallery.gal-5.link" class="btn-outline g-open" href="/work/el-picacho" data-en="View collection">Ver galería</a>
-        </article><article class="g-item" data-entry="gal-6">
-          <span class="year">2025</span>
-          <h3>AI vs Machine</h3>
-          <img alt="" src="assets/dsc02404.jpg" style="aspect-ratio:16 / 9; object-position:50% 50%">
-          <p data-i18n="gallery.gal-6.desc" data-en="When you're on-set at a short film... Why not become BTS photographer?">Cuando estás en el set de un cortometraje... ¿Porqué no convertirse en el fotógrafo del detrás de cámaras?</p>
-          <a data-i18n="gallery.gal-6.link" class="btn-outline g-open" href="/work/ai-vs-machine" data-en="View collection">Ver galería</a>
-        </article>
-
-        
-
-      <article class="g-item" data-entry="gal-0tuvrr">
-  <span class="year">2026</span>
-  <h3>Criminal de Escarlata</h3>
-  <div class="placeholder-img"></div>
-  <p>One-line description of the shoot.</p>
-  <a class="btn-outline g-open" href="/work/cde">View collection</a>
-</article></div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ===========================================================================
-     PAGE: ABOUT
-     All text here is placeholder. Write your own — nothing below is real.
-     =========================================================================== -->
-<section class="view" id="about">
-
-  <div class="about-top">
-    <div class="about-top-inner">
-      <!-- Swap this for a real portrait:
-           <img class="about-portrait" src="assets/portrait.jpg" alt="Hunter"> -->
-      <img class="about-portrait" alt="" src="assets/a6706851-1-.jpg" style="object-position:100% 14%">
-
-      <div>
-      <div class="about-rows">
-        <!-- ABOUT ROW — copy this block to add another labelled section -->
-        <div class="about-row">
-          <span class="label">Bio</span>
-          <div>
-            <p data-en="Hi, I'm Alessandro. I do photography and video work, and I'm extremely passionate about telling the stories that deserve to be told, especially the ones we don't normally hear in our environment. I care deeply about cultural, social, and environmental issues, and my dream is to one give life to these messages to reach thousands of people, and working with the UN and/or the European Union in their Communications and Audiovisual Production departments." data-i18n="custom.r5mlbx"><span>&nbsp; &nbsp; &nbsp;¡Hola! Soy Alessandro. Me dedico a la fotografía y al video, y me </span><span>apasiona contar </span><span>esas historias que merecen ser contadas,</span><span>&nbsp;sobre todo aquellas </span><span>que </span><span>normalmente no </span><span>escuchamos en nuestro </span><span>entorno. Me apasiona abordar&nbsp;</span><span>los temas culturales, </span><span>sociales y eco</span><span>lógicos</span><span>, y </span><span>sueño con algún día </span><span>poder comunicar estos </span><span>mensajes para transmitirlos a miles de personas,&nbsp;</span><span>y trabajar</span><span>&nbsp;con la </span><span>ONU y/o la Unión Europea en sus departamentos de Comunicación y Producción Audiovisual.</span></p>
-            <p data-en="Photography has been one of my passions for as long as I can remember. I started out just admiring photos and capturing every-day moments with an old point-and-shoot. Then, in 2023 I got my first real camera, a Nikon D5100 that I still use today. Cinematography always caught my eye, but it wasn't until a week into my internship, when I was assigned my first video project, capturing the CAM anniversary, that I finally got the chance to dive fully into video. I was thrown into the deep end, and it's been one of my biggest passions ever since." data-i18n="custom.2usws9"><span>&nbsp; &nbsp; &nbsp;La </span><span>fotografía ha sido </span><span>una de mis pasiones </span><span>desde siempre. Empecé </span><span>solo admirando fotos </span><span>y capturando momentos&nbsp;</span><span>con una point and </span><span>shoot vieja, hasta </span><span>que en 2023 conseguí </span><span>mi primera cámara </span><span>real, una Nikon D5100 </span><span>que todavía utilizo. </span><span>El cine siempre me ha </span><span>llamado la atención, </span><span>pero no fue hasta una </span><span>semana después de </span><span>empezar mi pasantía, </span><span>cuando me asignaron </span><span>mi primer proyecto </span><span>audiovisual, capturar lo que ocurría en el </span><span>aniversario del CAM,&nbsp;</span><span>que finalmente tuve </span><span>la oportunidad de </span><span>meterme de lleno al </span><span>video. Me lanzaron a </span><span>la parte más </span><span>profunda, y desde </span><span>entonces ha sido una </span><span>de mis pasiones más </span><span>grandes.&nbsp;</span></p>
-          </div>
-        </div>
-        <!-- END ABOUT ROW -->
-
-        <div class="about-row">
-          <span class="label">My approach</span>
-          <div>
-            <p data-en="From the moment I start each and every project, I always have a sense of the final result, and I build it one piece at a time. If a project starts from scratch, I give it the seriousness it deserves: writing a script, planning it out, and organizing my ideas before shooting. Even so, I always leave room for the adjustments that get me to a result I can be proud of.
-
-What you can expect from me is to always be committed to telling your stories in the best way possible, no matter the format they're in." data-i18n="custom.v4pz5y">&nbsp; &nbsp; &nbsp;Desde que comienzo cada proyecto, nunca me falta la visión del resultado final, y lo construyo un fragmento a la vez. Si el proyecto nace desde cero, obtiene la seriedad que merece: hago guión, planifico y organizo las ideas antes de grabar. Aun así, siempre dejo espacio para los ajustes que me lleven al resultado del que pueda sentirme orgulloso.&nbsp;<br>&nbsp; &nbsp; &nbsp;Lo que pueden esperar de mí es que siempre esté comprometido a contar sus historias de la mejor manera, sin importar el formato en que estén.</p>
-          </div>
-        </div></div>
+      
+    </figure></div>
       </div>
-    </div>
-  </div>
+    </div></main>
 
-  <div class="about-bottom">
-    <div class="wrap about-bottom-inner">
-      <div>
-        <h2 data-en="Background" data-i18n="custom.lv6j55">Trayectoria</h2>
-        <p class="intro" data-en="My path so far.
-From communications studies to hands-on photography training, all coming from Honduras." data-i18n="custom.45euou">Mi camino hasta ahora.<br>Desde estudios de comunicación hasta diplomados de fotografía, todo desde Honduras.</p>
-      </div>
-
-      <div class="cred-list">
-        <!-- CREDENTIAL — copy this block to add a new entry to the list -->
-        <div class="cred">
-          <h3>Comunicación Estratégica y Audiovisual - UNITEC</h3>
-          <p data-en="(Strategic &amp; Audiovisual Communications - UNITEC)
-Tegucigalpa, Honduras ( 2026 - Present )" data-i18n="custom.zzc5mp">Tegucigalpa, Honduras ( 2026 - Presente )</p>
-        </div>
-        <!-- END CREDENTIAL -->
-
-        <div class="cred">
-          <h3><strong>Beca Alta Distinción&nbsp;-&nbsp;</strong>Fundación Nasser-UNITEC</h3>
-          <p data-en="(Academic Excellence Scholarship - Nasser Foundation-UNITEC)
-Tegucigalpa, Honduras (2026 - Presente )" data-i18n="custom.g0smd2">Tegucigalpa, Honduras (2026 - Presente )</p>
-        </div><div class="cred">
-          <h3 data-en="Professional Photography Diploma - Altius Academy" data-i18n="custom.gwdcm2">Diplomado de Fotografía Profesional - Altius Academy</h3>
-          <p>Tegucigalpa, Honduras ( 2024 )</p>
-        </div>
-
-        
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ===========================================================================
-     PAGE: FIELD NOTES
-     Write-ups, press, or behind-the-scenes posts. All placeholder.
-     =========================================================================== -->
-<section class="view" id="notes">
-  <div class="notes-page">
-    <div class="wrap">
-      <h1 data-en="Nothing to see here... Come back soon :)" data-i18n="custom.qzv6eu">Nada que ver por aquí... Vuelve pronto :)</h1>
-
-      <div class="notes-grid">
-
-        <!-- FIELD NOTE — copy this whole <article> block to add a new one.
-             Point the href at the real article, or delete the button if the
-             note lives entirely on this page. -->
-        
-        <!-- END FIELD NOTE -->
-
-        
-
-        
-
-        
-
-        
-
-        
-
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ===========================================================================
-     PAGE: CONTACT
-     A static page cannot send email on its own. The form below opens the
-     visitor's mail app with the message pre-filled — see the JS at the bottom.
-     To collect messages in your inbox instead, sign up for a free form service
-     (Formspree, Web3Forms) and follow the note in the JS.
-     =========================================================================== -->
-<section class="view" id="contact">
-  <div class="contact-page">
-    <div class="wrap contact-inner">
-      <img class="contact-avatar" src="assets/avatar.png" alt="Pixel-art portrait of Hunter holding a camera">
-
-      <div>
-        <h1 data-en="Excited to
-hear from you!" data-i18n="custom.akiqg6">Me emociona escuchar tus ideas!</h1>
-        <form id="contact-form">
-          <label for="msg" class="visually-hidden" style="position:absolute;left:-9999px">Your message</label>
-          <textarea id="msg" placeholder="Write your message here..." required=""></textarea>
-          <button type="submit" class="btn-wide" data-en="Send Message" data-i18n="custom.j87p2s">Enviar mensaje</button>
-        </form>
-        <p class="contact-note" data-en="Or email me directly at&amp;nbsp;&lt;a href=&quot;mailto:hello@hunterwashiding.com" data-i18n="custom.e52hqb">O envíame un correo a&nbsp;<a href="mailto:hello@hunterwashiding.com">Hello@hunterwashiding.com</a>.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ===========================================================================
-     FOOTER
-     =========================================================================== -->
 <footer>
   <div class="footer-inner">
-    <button data-view="home" aria-label="Hunter — go to home">
-      <img class="mark" src="assets/hunter-wordmark.png" alt="Hunter">
-    </button>
+    <a href="index.html"><img class="mark" src="assets/hunter-wordmark.png" alt="Hunter"></a>
     <div class="footer-links">
-      <button data-view="contact" data-label="foot-contact" data-en="Contact">Contacto</button>
-      <a href="https://instagram.com/hunterwashiding" target="_blank" rel="noopener" data-label="foot-instagram">Instagram</a>
+      <a href="index.html#contact" data-label="foot-contact">Contacto</a>
+      <a id="ig" href="https://instagram.com/hunterwashiding" target="_blank" rel="noopener" data-label="foot-instagram">Instagram</a>
     </div>
   </div>
 </footer>
 
-
 <script>
 /* ===========================================================================
-   LANGUAGE TOGGLE
-   Any element with a data-en attribute can show different text in English.
-   To translate a piece of text, use the editor: click it once to edit, then
-   click it again (or tab into it) to select it as a whole and fill in
-   "English version" in the side panel. Anything left untranslated just
-   keeps showing what you wrote, in both languages.
-
-   WHERE THE TRANSLATIONS ARE KEPT
-   Every Spanish/English pair is also stored on its own in
-   data/translations.json (one key per element, set with data-i18n, or with
-   data-label for the menu/footer). On every visit that file is loaded and
-   overrides the text written in this page, so the translations survive even
-   if this file is ever overwritten. The editor rewrites it on every Save.
-   If the file is missing or broken the page simply uses what is written here.
+   RENDER
+   Read the id from the address, pull that record out of data/entries.json,
+   and build either a collection grid or a blog post from it. Re-runs
+   whenever the language toggle is used.
    =========================================================================== */
-(function(){
-  const KEY = 'siteLang';
-  const inEditor = window.self !== window.top;
-  const btn = document.getElementById('langBtn');
-  function apply(lang){
-    document.querySelectorAll('[data-en]').forEach(el => {
-      if (el.dataset.esOrig === undefined) el.dataset.esOrig = el.innerHTML;
-      el.innerHTML = (lang === 'en' && el.dataset.en) ? el.dataset.en : el.dataset.esOrig;
-    });
-    document.documentElement.lang = lang;
-    if (btn) btn.textContent = lang.toUpperCase();
-    window.__siteLang = lang;
-    try { localStorage.setItem(KEY, lang); } catch(e) {}
+const params = new URLSearchParams(location.search);
+/* The page can be opened three ways: entry?id=gal-4, /work/gal-4, or by the
+   custom address set in the editor, /work/el-salvador. */
+const pathKey = (location.pathname.match(/^\/(?:work|notes)\/([^\/?#]+)/) || [])[1];
+let id = params.get('id') || (pathKey ? decodeURIComponent(pathKey) : '');
+
+function resolveId(d){
+  const all = (d && d.entries) || {};
+  if (all[id]) return id;
+  const want = String(id).toLowerCase();
+  return Object.keys(all).find(k => String(all[k].slug || '').toLowerCase() === want) || id;
+}
+
+/* Show the custom address in the browser bar even when someone arrives on an old
+   entry?id=… link. Skipped on localhost, where the /work/ rewrite doesn't exist. */
+function prettyUrl(){
+  const en = db.entries && db.entries[id];
+  if (!en || !en.slug) return;
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)) return;
+  const want = '/' + (en.type === 'note' ? 'notes' : 'work') + '/' + en.slug;
+  if (location.pathname === want) return;
+  if (!document.querySelector('base')){
+    const b = document.createElement('base'); b.href = '/'; document.head.prepend(b);
   }
-  let lang = null;
-  try { lang = localStorage.getItem(KEY); } catch(e) {}
-  if (!lang) lang = (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'es';
-  apply(lang);
-  btn?.addEventListener('click', () => apply(window.__siteLang === 'en' ? 'es' : 'en'));
+  try { history.replaceState(null, '', want); } catch(err) {}
+}
+const main = document.getElementById('main');
+const langBtn = document.getElementById('langBtn');
 
-  // Load data/translations.json and let it win over the text written above.
-  window.__i18nReady = fetch('data/translations.json', {cache:'no-cache'})
-    .then(r => r.ok ? r.json() : null)
-    .then(J => {
-      const S = J && J.strings;
-      if (!S) return;
+const esc = str => String(str ?? '').replace(/[&<>"]/g, c => (
+  {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]
+));
 
-      // Recovery: if this page was overwritten by an older copy, the keys are gone but the
-      // wording usually isn't. Re-attach untagged text to its entry by matching the wording
-      // (best effort; the editor saves the keys back into the page on the next Save).
-      const norm = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
-      const byText = new Map();
-      Object.entries(S).forEach(([k, t]) => [t.es, t.en].forEach(v => {
-        const n = v ? norm(v) : '';
-        if (n.length < 3) return;
-        if (!byText.has(n)) byText.set(n, []);
-        if (!byText.get(n).includes(k)) byText.get(n).push(k);
-      }));
-      const claimed = new Set([...document.querySelectorAll('[data-i18n],[data-label]')]
-        .map(e => e.dataset.i18n || e.dataset.label));
-      document.querySelectorAll('h1,h2,h3,h4,p,figcaption,a,button,span,li').forEach(el => {
-        if (el.dataset.i18n || el.dataset.label) return;
-        if (![...el.children].every(c => c.tagName === 'BR')) return;
-        const key = (byText.get(norm(el.innerHTML)) || []).find(k => !claimed.has(k));
-        if (key) { claimed.add(key); el.dataset.i18n = key; }
-      });
+/* A media file is shown as a <video> when its extension says so. */
+const isVideo = src => /\.(mp4|webm|mov|m4v)$/i.test(src || '');
 
-      document.querySelectorAll('[data-i18n],[data-label]').forEach(el => {
-        const t = S[el.dataset.i18n || el.dataset.label];
-        if (!t) return;
-        if (typeof t.es === 'string' && t.es) el.dataset.esOrig = t.es;
-        if (typeof t.en === 'string' && t.en) el.dataset.en = t.en; else delete el.dataset.en;
-        // Elements with no English version aren't touched by apply(), so set their text here.
-        if (el.dataset.en === undefined && el.dataset.esOrig !== undefined) el.innerHTML = el.dataset.esOrig;
-      });
-      apply(window.__siteLang);
-    })
-    .catch(() => {});   // no file / bad JSON: keep the text already on the page
-})();
-</script>
-
-
-<script>
-/* ===========================================================================
-   PAGE SWITCHING
-   Any element with data-view="X" shows the <section id="X"> and hides the
-   rest. That covers the nav, the footer, and the in-page buttons — you never
-   need to touch this to add a new page; just add a <section class="view"
-   id="newpage"> and a nav button with data-view="newpage".
-   =========================================================================== */
-const views = document.querySelectorAll('.view');
-const navButtons = document.querySelectorAll('nav.links button');
-
-document.querySelectorAll('[data-view]').forEach(el => {
-  el.addEventListener('click', () => {
-    const target = el.dataset.view;
-    views.forEach(v => v.classList.toggle('active', v.id === target));
-    navButtons.forEach(b => b.classList.toggle('active', b.dataset.view === target));
-    window.scrollTo({top: 0, behavior: 'instant'});
-    // Keep the URL in sync. The gallery lives at hunterwashiding.com/work;
-    // every other page uses a #hash. On localhost / file:// (where /work
-    // doesn't exist) everything falls back to the #hash.
-    // Wrapped because this throws when the page is previewed inside a frame.
-    try {
-      const live = /^https?:$/.test(location.protocol) &&
-        !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
-      let url = '#' + target;
-      if (live) url = (target === 'gallery') ? '/work' : '/#' + target;
-      history.replaceState(null, '', url);
-    } catch (e) {}
-  });
-});
-
-// If someone arrives at hunterwashiding.com/work (or an old /#gallery link),
-// open that page directly. Other pages still open from their #hash.
-const initial = /^\/work\/?$/.test(location.pathname) ? 'gallery' : location.hash.slice(1);
-if (initial && document.getElementById(initial)) {
-  document.querySelector(`[data-view="${initial}"]`)?.click();
+function ytId(url){
+  const m = String(url || '').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : '';
 }
 
+function embedTag(m){
+  const url = m.url || m.src || '';
+  if (m.provider === 'youtube'){
+    const vid = ytId(url);
+    return vid
+      ? `<div class="embed-wrap"><iframe src="https://www.youtube.com/embed/${vid}" title="YouTube video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen loading="lazy"></iframe></div>`
+      : `<div class="embed-wrap"><a href="${esc(url)}" target="_blank" rel="noopener">Watch on YouTube</a></div>`;
+  }
+  if (m.provider === 'instagram'){
+    const ig = igParse(url);
+    if (!ig) return `<div class="embed-wrap"><a href="${esc(url)}" target="_blank" rel="noopener">View on Instagram</a></div>`;
+    // A plain iframe pointing at Instagram's own /embed/ page. This is what
+    // Instagram's embed.js builds behind the scenes, minus the script that
+    // was deleting the placeholder when it choked on share-link URLs.
+    return `<div class="embed-wrap instagram">
+      <iframe class="ig-frame" src="https://www.instagram.com/${ig.type}/${ig.code}/embed/"
+        title="Instagram post" loading="lazy" scrolling="no" allowtransparency="true"
+        allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <a class="ig-open" href="https://www.instagram.com/${ig.type}/${ig.code}/" target="_blank" rel="noopener">Watch on Instagram ↗</a>
+    </div>`;
+  }
+  return `<div class="embed-wrap"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></div>`;
+}
 
-/* ===========================================================================
-   COVER PHOTOS ARE LINKS
-   A gallery entry or note whose block carries data-entry opens its own page
-   when you click the cover photo, not just the button underneath.
-   =========================================================================== */
-// Inside the editor's preview frame, clicking a cover selects it for editing
-// rather than navigating away, so this is only wired up on the real site.
-const inEditor = window.self !== window.top;
-if (!inEditor) document.querySelectorAll('[data-entry]').forEach(block => {
-  const id = block.dataset.entry;
-  const cover = block.querySelector('img, .placeholder-img');
-  if (!cover) return;
-  cover.classList.add('cover-link');
-  cover.addEventListener('click', () => {
-    const a = block.querySelector('a[href^="entry.html"], a[href^="/work/"], a[href^="/notes/"]');
-    location.href = a ? a.getAttribute('href') : 'entry.html?id=' + id;
+/* Pull the post/reel/tv id out of ANY Instagram link: share links with
+   tracking junk (?utm_source=…&stkn=…), the address-bar URL, /p/, /reel/,
+   /reels/, /tv/, /username/p/…, or the /embed/ URL itself. */
+function igParse(url){
+  const clean = String(url || '').replace(/&amp;/g, '&');
+  const m = clean.match(/instagram\.com\/(?:[^\/?#]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)/i);
+  if (!m) return null;
+  const t = m[1].toLowerCase();
+  return {type: t === 'reels' ? 'reel' : t, code: m[2]};
+}
+
+/* Instagram's embed page reports its real height to the parent window.
+   Listen for it so each frame grows to fit, then re-run the masonry layout. */
+window.addEventListener('message', ev => {
+  if (!/^https:\/\/([a-z0-9-]+\.)*instagram\.com$/.test(ev.origin)) return;
+  let d = ev.data;
+  if (typeof d === 'string'){ try { d = JSON.parse(d); } catch(e){ return; } }
+  if (!d || d.type !== 'MEASURE' || !d.details || !d.details.height) return;
+  document.querySelectorAll('iframe.ig-frame').forEach(f => {
+    if (f.contentWindow === ev.source){
+      f.style.height = Math.ceil(d.details.height) + 'px';
+      if (window.__relayout) window.__relayout();
+    }
   });
 });
 
+/* Zoom = scale the photo up around the crop point and clip it back to its own
+   frame, so the crop sliders then pan around inside the zoomed photo (like the
+   native Photos app). Pure CSS on the <img> — no wrapper needed. */
+function zoomStyle(z, pos, radius){
+  if (!(z > 1)) return '';
+  const [fx, fy] = String(pos || '50% 50%').split(/\s+/).map(v => Math.min(1, Math.max(0, (isNaN(parseFloat(v)) ? 50 : parseFloat(v)) / 100)));
+  const k = 1 - 1 / z, p = n => (n * 100).toFixed(3) + '%';
+  const round = radius ? ` round ${(radius / z).toFixed(2)}px` : '';
+  return `transform:scale(${z});transform-origin:${p(fx)} ${p(fy)};` +
+         `clip-path:inset(${p(fy * k)} ${p((1 - fx) * k)} ${p((1 - fy) * k)} ${p(fx * k)}${round});`;
+}
 
-/* ===========================================================================
-   SCROLL ANIMATIONS
-   Anything with data-anim fades in once, the first time it is scrolled to.
-   =========================================================================== */
-const animated = document.querySelectorAll('[data-anim]');
-if (animated.length && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(en => {
-      if (en.isIntersecting) { en.target.classList.add('shown'); io.unobserve(en.target); }
+function mediaTag(m){
+  if (m.kind === 'embed') return embedTag(m);
+  const z = parseFloat(m.zoom) || 1;
+  const pos = m.pos || '50% 50%';
+  let st = '';
+  if (m.ar) st += `aspect-ratio:${m.ar};`;
+  if (m.ar || z > 1) st += `object-position:${pos};`;
+  st += zoomStyle(z, pos, 6);
+  const style = st ? ` style="${esc(st)}"` : '';
+  return isVideo(m.src)
+    ? `<video src="${esc(m.src)}" controls playsinline preload="metadata"${m.ar ? ` style="aspect-ratio:${esc(m.ar)};object-position:${esc(pos)}"` : ''}></video>`
+    : `<img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy"${style}>`;
+}
+
+function orientClass(o){
+  return o === 'v' ? 'v' : (o === 'full' ? 'full' : (o === 'half' ? 'half' : ''));
+}
+
+/* The "Behind the shoot" box. Everything is optional: no role and no gear = no box. */
+function creditsBlock(e, lang){
+  const c = e.credits;
+  if (!c) return '';
+  const pick = (es, en) => (lang === 'en' && en) ? en : es;
+  const role = pick(c.role, c.role_en);
+  const rows = (c.gear || []).filter(g => g && (g.label || g.label_en || g.value));
+  if (!role && !rows.length) return '';
+  const heading = (T && T.strings && T.strings['entry.credits-title']) || {es:'Detrás de cámaras', en:'Behind the shoot'};
+  return `<aside class="credits" data-anim="up">
+      <h2 class="credits-title">${esc(pick(heading.es, heading.en))}</h2>
+      ${role ? `<p class="credits-role">${esc(role)}</p>` : ''}
+      ${rows.length ? `<dl class="credits-list">${rows.map(g => {
+        const label = pick(g.label, g.label_en);
+        return `<div>${label ? `<dt>${esc(label)}</dt>` : ''}<dd>${esc(g.value || '')}</dd></div>`;
+      }).join('')}</dl>` : ''}
+    </aside>`;
+}
+
+function renderCollection(e, lang){
+  const title    = (lang === 'en' && e.title_en)    ? e.title_en    : e.title;
+  const subtitle = (lang === 'en' && e.subtitle_en) ? e.subtitle_en : e.subtitle;
+  const desc     = (lang === 'en' && e.desc_en)     ? e.desc_en     : e.desc;
+
+  const onlyEmbeds = (e.media || []).length && (e.media || []).every(m => m.kind === 'embed');
+  const items = (e.media || []).map(m => `
+    <figure class="m-item ${orientClass(m.orient)} ${m.kind === 'embed' ? 'prov-' + (m.provider || 'link') : ''}"${m.kind === 'embed' ? '' : ' data-anim="up"'}>
+      ${mediaTag(m)}
+      ${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}
+    </figure>`).join('');
+
+  const credits = creditsBlock(e, lang);
+
+  main.innerHTML = `
+    <div class="entry-head">
+      <div class="wrap${credits ? ' has-credits' : ''}">
+        <div class="head-text">
+          <a class="back" href="/work" data-en="">← back to gallery</a>
+          ${e.year ? `<div class="meta">${esc(e.year)}</div>` : ''}
+          <h1>${esc(title || 'Untitled')}</h1>
+          ${subtitle ? `<p class="subtitle">${esc(subtitle)}</p>` : ''}
+          ${desc ? `<p class="lede">${esc(desc)}</p>` : ''}
+        </div>
+        ${credits}
+      </div>
+    </div>
+    ${e.banner ? `<div class="wrap"><img class="banner" src="${esc(e.banner)}" alt=""></div>` : ''}
+    <div class="collection">
+      <div class="wrap">
+        ${items
+          ? `<div class="media-grid${onlyEmbeds ? ' embeds-only' : ''}">${items}</div>`
+          : `<div class="empty">No photos in this collection yet — add some in the editor.</div>`}
+      </div>
+    </div>`;
+
+}
+
+function renderPost(e, lang){
+  const useEn    = lang === 'en' && Array.isArray(e.blocks_en) && e.blocks_en.length;
+  const blocks   = useEn ? e.blocks_en : e.blocks;
+  const title    = (lang === 'en' && e.title_en)    ? e.title_en    : e.title;
+  const desc     = (lang === 'en' && e.desc_en)     ? e.desc_en     : e.desc;
+  const category = (lang === 'en' && e.category_en) ? e.category_en : e.category;
+
+  const body = (blocks || []).map(b => {
+    if (b.t === 'figure'){
+      return `<figure class="${esc(b.w || '')}" data-anim="up">
+        ${mediaTag(b)}
+        ${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}
+      </figure>`;
+    }
+    if (b.t === 'embed'){
+      return `<figure>${embedTag(b)}</figure>`;
+    }
+    // Rich-text blocks are stored as sanitised HTML produced by the editor.
+    return b.html || '';
+  }).join('');
+
+  const date = e.date
+    ? new Date(e.date + 'T00:00:00').toLocaleDateString(lang === 'en' ? 'en-US' : 'es-HN',
+        {year:'numeric', month:'long', day:'numeric'})
+    : '';
+
+  main.innerHTML = `
+    <div class="entry-head">
+      <div class="wrap">
+        <a class="back" href="index.html#notes" data-en="">← back to field notes</a>
+        <div class="meta">${[esc(category), esc(date)].filter(Boolean).join(' · ')}</div>
+        <h1>${esc(title || 'Untitled')}</h1>
+        ${desc ? `<p class="lede">${esc(desc)}</p>` : ''}
+      </div>
+    </div>
+    <div class="post">
+      <div class="wrap">
+        <div class="post-body">
+          ${body || `<div class="empty">This post is empty — write it in the editor.</div>`}
+        </div>
+      </div>
+    </div>`;
+
+}
+
+function notFound(msg){
+  main.innerHTML = `<div class="entry-head"><div class="wrap">
+      <a class="back" href="index.html">← back to the site</a>
+      <h1>Nothing here</h1>
+      <p class="lede">${esc(msg)}</p>
+    </div></div>`;
+}
+
+/* ----- Masonry + scroll-reveal, re-run after every (re)render ----- */
+function layoutAndReveal(){
+  const grid = main.querySelector('.media-grid');
+  if (grid){
+    const ROW = 8, GAP = 18;
+    const layout = () => {
+      grid.querySelectorAll('.m-item').forEach(it => {
+        it.style.gridRowEnd = 'span ' + Math.ceil((it.getBoundingClientRect().height + GAP) / ROW);
+      });
+    };
+    window.__relayout = layout;
+    layout();
+    grid.querySelectorAll('img, video').forEach(m => {
+      m.addEventListener('load', layout);
+      m.addEventListener('loadedmetadata', layout);
     });
-  }, {threshold: 0.12});
-  animated.forEach(el => io.observe(el));
-} else {
-  animated.forEach(el => el.classList.add('shown'));
+    window.addEventListener('resize', layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    // Instagram/YouTube embeds finish loading a moment after this first
+    // pass, so re-measure a couple of times to avoid clipping them.
+    setTimeout(layout, 800);
+    setTimeout(layout, 2000);
+  }
+  const els = main.querySelectorAll('[data-anim]');
+  if ('IntersectionObserver' in window){
+    const io = new IntersectionObserver(ents => ents.forEach(en => {
+      if (en.isIntersecting){ en.target.classList.add('shown'); io.unobserve(en.target); }
+    }), {threshold:.12});
+    els.forEach(el => io.observe(el));
+  } else {
+    els.forEach(el => el.classList.add('shown'));
+  }
 }
 
+/* ----- Menu + footer labels -----
+   The wording (Spanish + English) comes from data/translations.json, the single
+   place all translations live. data/entries.json still supplies where each link
+   goes, and is the fallback for wording if translations.json can't be read. */
+function applyLabels(){
+  const L = (db.site && db.site.labels) || {};
+  const S = (T && T.strings) || {};
+  document.querySelectorAll('[data-label]').forEach(el => {
+    const l = L[el.dataset.label] || {};
+    const t = S[el.dataset.label] || {};
+    const es = t.es || l.es, en = t.en || l.en;
+    const txt = (lang === 'en' && en) ? en : es;
+    if (txt) el.textContent = txt;
+    if (l.to){
+      el.setAttribute('href', /^(https?:|mailto:hello@hunterwashiding.com ? l.to : 'index.html#' + l.to);
+    }
+  });
+}
+
+/* ----- Static chrome translated by hand (data-en attributes) ----- */
+function applyStaticTranslations(lang){
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (el.dataset.esOrig === undefined) el.dataset.esOrig = el.innerHTML;
+    el.innerHTML = (lang === 'en' && el.dataset.en) ? el.dataset.en : el.dataset.esOrig;
+  });
+}
 
 /* ===========================================================================
-   CONTACT FORM
-   Static hosting has no server, so this opens the visitor's email client with
-   their message already typed in.
-
-   TO USE A REAL FORM INSTEAD (free, no subscription):
-     1. Create a form at formspree.io or web3forms.com and copy the endpoint.
-     2. In the HTML above, change the <form> tag to:
-          <form action="YOUR_ENDPOINT" method="POST">
-        and give the textarea a name:  <textarea name="message" ...>
-     3. Delete this whole event listener.
+   LANGUAGE + BOOT
    =========================================================================== */
-document.getElementById('contact-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const body = encodeURIComponent(document.getElementById('msg').value);
-  window.location.href = `mailto:hello@hunterwashiding.com?subject=Hello%20from%20hunterwashiding.com&body=${body}`;
+let db = null;
+let T = null;   // data/translations.json
+function currentLang(){
+  try {
+    const stored = localStorage.getItem('siteLang');
+    if (stored) return stored;
+  } catch(e) {}
+  return (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'es';
+}
+let lang = currentLang();
+
+function renderAll(){
+  applyLabels();
+  const e = db.entries && db.entries[id];
+  if (!e) return notFound('That entry does not exist yet.');
+
+  document.title = (e.title || 'Hunter') + ' — Hunter';
+  if (db.site && db.site.instagram) document.getElementById('ig').href = db.site.instagram;
+
+  (e.type === 'note' ? renderPost : renderCollection)(e, lang);
+  applyStaticTranslations(lang);
+  if (langBtn) langBtn.textContent = lang.toUpperCase();
+  layoutAndReveal();
+}
+
+langBtn?.addEventListener('click', () => {
+  lang = lang === 'en' ? 'es' : 'en';
+  try { localStorage.setItem('siteLang', lang); } catch(e) {}
+  renderAll();
 });
+
+Promise.all([
+  fetch('data/entries.json', {cache:'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+  fetch('data/translations.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null)
+])
+  .then(([d, t]) => { db = d; T = t; id = resolveId(d); prettyUrl(); renderAll(); })
+  .catch(() => notFound('Could not load data/entries.json.'));
 </script>
+<script src="assets/texture.js" defer=""></script>
 
 
-
-
-
-
-
-
-
-
-<div id="ed-resize" style="display: none; top: 1150.3px; left: 777.633px;"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div><script src="assets/texture.js" defer=""></script>
-
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div>
-<div id="ed-resize"></div></body></html>
+<div id="ed-resize" style="display: none;"></div></body></html>
