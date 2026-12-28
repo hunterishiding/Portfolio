@@ -66,9 +66,6 @@
   ============================================================================
 -->
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800;900&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="assets/avatar.png">
 
 <style>
@@ -78,11 +75,11 @@
    Change a value here and it updates everywhere on the site.
    =========================================================================== */
 :root{
-  --pine-deep:#152019;   /* nav bar, footer, darkest buttons */
-  --pine:#1E2E23;        /* hero + dark section backgrounds */
-  --ink:#071E0C;         /* the near-black green on the big CTA buttons */
-  --cream:#E7E2D0;       /* light section backgrounds, body text on dark */
-  --sand:#D9D2BB;        /* the wordmark colour; muted text on dark */
+  --pine-deep:#141310;   /* nav bar, footer, darkest buttons */
+  --pine:#1D1B14;        /* hero + dark section backgrounds */
+  --ink:#111111;         /* the near-black green on the big CTA buttons */
+  --cream:#F6F0DC;       /* light section backgrounds, body text on dark */
+  --sand:#FFCE1B;        /* the wordmark colour; muted text on dark */
 
   /* Libre Franklin is the open-source Franklin Gothic that Canva used for
      the headlines. Montserrat is the same family Canva used for body text. */
@@ -540,6 +537,7 @@ footer{background:var(--pine-deep); padding:18px 0;}
   .footer-links{gap:22px;}
 }
 </style>
+<link rel="stylesheet" href="/assets/fonts.css">
 </head>
 
 <body>
@@ -596,30 +594,22 @@ footer{background:var(--pine-deep); padding:18px 0;}
           <!-- TILE — the large one. Swap src and figcaption to change it. -->
           <figure class="tile lg shown" data-entry="gal-hy8q78" style="margin:0" data-anim="zoom">
             <a class="tile-link" href="/work/unavisitaalcentro" aria-label="Open collection"></a>
-            <img src="assets/screenshot-2026-11-14-184450.png" alt="XV del CAM — crowd on a walkway above a piñata">
+            <img src="assets/screenshot-2026-11-14-184450.png" alt="Una Visita al Centro, portada">
             <figcaption data-i18n="home.caption-cam" data-en="A visit to the Capital">Una Visita al Centro</figcaption>
           </figure>
 
-          <div class="bento-left-row">
-            <!-- TILE — small. COPY one of these two <figure> blocks to add another. -->
-            <figure class="tile sm shown" data-entry="gal-6" style="margin:0" data-anim="zoom">
-              <a class="tile-link" href="/work/ai-vs-machine" aria-label="Open collection"></a>
-            <img src="assets/ai-vs-machine.jpg" alt="Boxer resting in the corner of a ring during a shoot">
-              <figcaption>AI vs Machine</figcaption>
-            </figure>
-
-            <figure class="tile sm shown" data-entry="gal-3" style="margin:0" data-anim="zoom">
-              <a class="tile-link" href="/work/aniversario-cam" aria-label="Open collection"></a>
-            <img src="assets/xv-del-cam.jpg" alt="Pigeons taking flight outside a church in El Salvador" style="object-position:62% 100%">
-              <figcaption>XV Aniversario del CAM</figcaption>
-            </figure>
-          </div>
+          <figure class="tile lg shown" data-entry="gal-0tuvrr" style="margin:0" data-anim="zoom">
+            <a class="tile-link" href="/work/cde" aria-label="Criminal de Escarlata"></a>
+            <img src="assets/criminal-de-escarlata-banner-hd-1-.jpg" alt="Criminal de Escarlata, portada del cortometraje">
+            <figcaption>Criminal de Escarlata</figcaption>
+          </figure>
+        
         </div>
 
         <!-- TILE — the tall right-hand one -->
         <figure class="tile lg tall shown" data-entry="tile-bb" style="margin:0" data-anim="zoom">
           <a class="tile-link" href="/work/basketball" aria-label="Open collection"></a>
-            <img src="assets/basketball.jpg" alt="Basketball player driving to the basket mid-air" style="object-position:0% 0%">
+            <img src="assets/basketball.jpg" alt="Copa Jaguar 3v3, jugador de baloncesto" style="object-position:0% 0%">
           <figcaption data-i18n="home.caption-basketball" data-en="Copa Jaguar 3v3 Basket">Copa Jaguar 3v3 Basket</figcaption>
         </figure>
       </div>
@@ -874,11 +864,8 @@ Tegucigalpa, Honduras (2026 - Presente )" data-i18n="custom.g0smd2">Tegucigalpa,
       <div>
         <h1 data-en="Excited to
 hear from you!" data-i18n="custom.akiqg6">Me emociona escuchar tus ideas!</h1>
-        <form id="contact-form">
-          <label for="msg" class="visually-hidden" style="position:absolute;left:-9999px">Your message</label>
-          <textarea id="msg" placeholder="Write your message here..." required=""></textarea>
-          <button type="submit" class="btn-wide" data-en="Send Message" data-i18n="custom.j87p2s">Enviar mensaje</button>
-        </form>
+        <p><a class="btn-wide" href="mailto:hello@hunterwashiding.com?subject=Proyecto" data-en="Email me">Escríbeme</a></p>
+        <p><button type="button" class="btn-wide" id="copyMail" data-en="Copy email address">Copiar correo</button> <span id="copied" role="status"></span></p>
         <p class="contact-note" data-en="Or email me directly at&amp;nbsp;&lt;a href=&quot;mailto:hello@hunterwashiding.com" data-i18n="custom.e52hqb">O envíame un correo a&nbsp;<a href="mailto:hello@hunterwashiding.com">Hello@hunterwashiding.com</a>.</p>
       </div>
     </div>
@@ -895,6 +882,7 @@ hear from you!" data-i18n="custom.akiqg6">Me emociona escuchar tus ideas!</h1>
       <img class="mark" src="assets/hunter-wordmark.png" alt="Hunter">
     </button>
     <div class="footer-links">
+      <a href="/privacidad">Privacidad / Privacy</a> <a href="/terminos">Términos / Terms</a> <a href="/cookies">Cookies</a>
       <button data-view="contact" data-label="foot-contact" data-en="Contact">Contacto</button>
       <a href="https://instagram.com/hunterwashiding" target="_blank" rel="noopener" data-label="foot-instagram">Instagram</a>
     </div>
@@ -1006,7 +994,7 @@ document.querySelectorAll('[data-view]').forEach(el => {
       const live = /^https?:$/.test(location.protocol) &&
         !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
       let url = '#' + target;
-      if (live) url = (target === 'gallery') ? '/work' : '/#' + target;
+      if (live) url = target === 'home' ? '/' : '/' + (target === 'gallery' ? 'work' : target);
       history.replaceState(null, '', url);
     } catch (e) {}
   });
@@ -1014,7 +1002,8 @@ document.querySelectorAll('[data-view]').forEach(el => {
 
 // If someone arrives at hunterwashiding.com/work (or an old /#gallery link),
 // open that page directly. Other pages still open from their #hash.
-const initial = /^\/work\/?$/.test(location.pathname) ? 'gallery' : location.hash.slice(1);
+const path = location.pathname.replace(/^\/|\/$/g, '');
+const initial = location.hash.slice(1) || (path === 'work' ? 'gallery' : path);
 if (initial && document.getElementById(initial)) {
   document.querySelector(`[data-view="${initial}"]`)?.click();
 }
@@ -1069,11 +1058,8 @@ if (animated.length && 'IntersectionObserver' in window) {
         and give the textarea a name:  <textarea name="message" ...>
      3. Delete this whole event listener.
    =========================================================================== */
-document.getElementById('contact-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const body = encodeURIComponent(document.getElementById('msg').value);
-  window.location.href = `mailto:hello@hunterwashiding.com?subject=Hello%20from%20hunterwashiding.com&body=${body}`;
-});
+document.getElementById('copyMail').addEventListener('click',()=>{const m='hello@hunterwashiding.com',o=document.getElementById('copied');
+  navigator.clipboard.writeText(m).then(()=>o.textContent='✓ '+m,()=>o.textContent=m);});
 </script>
 
 
@@ -1103,4 +1089,5 @@ document.getElementById('contact-form').addEventListener('submit', e => {
 <div id="ed-resize"></div>
 <div id="ed-resize"></div>
 <div id="ed-resize"></div>
-<div id="ed-resize"></div></body></html>
+<div id="ed-resize"></div><script src="/assets/alt.js"></script>
+</body></html>

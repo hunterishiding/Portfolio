@@ -1,0 +1,10 @@
+/work/ /work 301
+/notes/ /notes 301
+/about/ /about 301
+/contact/ /contact 301
+/work / 200
+/notes / 200
+/about / 200
+/contact / 200
+/work/* /entry 200
+/notes/* /entry 200
