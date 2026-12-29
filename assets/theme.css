@@ -7,3 +7,10 @@ body,.welcome,.sayhi,.about-bottom,.notes-page{background:#181713;color:#EDEBE6}
 .welcome p,.sayhi p,.about-bottom p,.about-bottom li,.notes-page p{color:#EDEBE6}
 .sayhi a[class*=btn],.sayhi button,.about-bottom a[class*=btn],.notes-page a[class*=btn],.welcome a[class*=btn]{background:#FFCE1B;color:#141310;border-color:#FFCE1B}
 img[src*="unter" i][src$=".png"]{filter:brightness(0) invert(78%) sepia(60%) saturate(900%) hue-rotate(354deg) brightness(105%)}
+/* contact + footer fixes */
+#contact,.contact,.contact-page{background:#181713!important;color:#EDEBE6;--ink:#EDEBE6}
+#contact h1,#contact h2{color:#FFCE1B}
+#contact p,#contact p a{color:#EDEBE6}
+.btn-wide{display:block;box-sizing:border-box;width:100%;text-align:center;background:#FFCE1B!important;color:#141310!important;border:0}
+.footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
+.footer-links>*{margin:0!important;padding:0!important;line-height:1.5}
