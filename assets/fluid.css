@@ -61,3 +61,4 @@ a[class*=btn]:hover,button[class*=btn]:hover{transform:scale(1.02)}
 .ctrls button{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:#22211d;color:#FFCE1B;cursor:pointer;font-size:1rem}
 .ctrls p{flex:1;margin:0;text-align:right;font-size:.85rem;color:#22211d!important;line-height:1.3}
 @media(max-width:600px){.shell{padding:18px 14px 10px}.ctrls{gap:5px}.ctrls button{width:32px;height:32px}.ctrls p{font-size:.7rem}}
+.desk{perspective:2800px;padding:48px 24px 52px}.clock{transform:rotateX(1deg) rotateY(-14deg)}.flip{max-width:760px}.slab{transform:translateZ(calc(var(--z)*-2.2px))}
