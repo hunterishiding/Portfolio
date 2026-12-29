@@ -590,9 +590,9 @@ footer{background:var(--pine-deep); padding:18px 0;}
         <p data-i18n="home.welcome-sub" data-en="click on anything and enjoy">haz click y disfruta</p>
       </div>
 
-      <div class="flip" role="region" aria-roledescription="carousel" aria-label="Trabajo destacado">
-  <a class="flip-card" href="/work/unavisitaalcentro"></a>
-  <div class="flip-bar"><button type="button" data-step="-1" aria-label="Anterior / Previous">←</button><p aria-live="polite"><strong></strong> <span></span></p><button type="button" data-step="1" aria-label="Siguiente / Next">→</button></div>
+      <div class="ring" role="region" aria-roledescription="carousel" aria-label="Trabajo destacado">
+  <div class="stage"><h3 aria-live="off"></h3><a class="view-btn" href="/work" data-en="View project">Ver proyecto</a></div>
+  <div class="ring-bar"><button type="button" data-step="-1" aria-label="Anterior / Previous">←</button><button type="button" class="pause"></button><button type="button" data-step="1" aria-label="Siguiente / Next">→</button></div>
 </div>
 
       <button class="btn-wide" data-view="gallery" data-i18n="home.btn-work" data-en="Click here to see all my work">Haz click aquí para ver todo mi trabajo</button>
@@ -1073,5 +1073,5 @@ document.getElementById('copyMail').addEventListener('click',()=>{const m='hello
 <div id="ed-resize"></div><script src="/assets/alt.js"></script>
 <script src="/assets/captions.js"></script>
 <script src="/assets/fluid.js"></script>
-<script src="/assets/flip.js"></script>
+<script src="/assets/ring.js"></script>
 </body></html>
