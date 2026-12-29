@@ -277,7 +277,9 @@ function embedTag(m){
   if (m.provider === 'youtube'){
     const vid = ytId(url);
     return vid
-      ? `<div class="embed-wrap"><div class="embed-wrap"><button type="button" class="load-embed" data-src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1" title="Cargar video de YouTube / Load YouTube video">▶ Cargar video de YouTube / Load YouTube video</button></div></div>`
+      ? `<div class="embed-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" title="YouTube video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen loading="lazy"></iframe></div>`
       : `<div class="embed-wrap"><a href="${esc(url)}" target="_blank" rel="noopener">Watch on YouTube</a></div>`;
   }
   if (m.provider === 'instagram'){
@@ -287,7 +289,9 @@ function embedTag(m){
     // Instagram's embed.js builds behind the scenes, minus the script that
     // was deleting the placeholder when it choked on share-link URLs.
     return `<div class="embed-wrap instagram">
-      <div class="embed-wrap"><button type="button" class="load-embed" data-src="https://www.instagram.com/${ig.type}/${ig.code}/embed/" title="Cargar Instagram / Load Instagram">▶ Cargar Instagram / Load Instagram</button></div>
+      <iframe class="ig-frame" src="https://www.instagram.com/${ig.type}/${ig.code}/embed/"
+        title="Instagram post" loading="lazy" scrolling="no" allowtransparency="true"
+        allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       <a class="ig-open" href="https://www.instagram.com/${ig.type}/${ig.code}/" target="_blank" rel="noopener">Watch on Instagram ↗</a>
     </div>`;
   }
@@ -563,8 +567,6 @@ Promise.all([
   .catch(() => notFound('Could not load data/entries.json.'));
 </script>
 <script src="assets/texture.js" defer></script>
-<style>.load-embed{position:absolute;inset:0;width:100%;background:#111;color:#FFCE1B;border:1px solid #FFCE1B;font:600 1rem var(--body);cursor:pointer}</style>
-<script>document.addEventListener('click',ev=>{const b=ev.target.closest('.load-embed');if(!b)return;const f=document.createElement('iframe');f.src=b.dataset.src;f.title=b.title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;b.replaceWith(f);f.focus();});</script>
 <nav style="text-align:center;padding:16px"><a style="color:inherit" href="/privacidad">Privacidad / Privacy</a> · <a style="color:inherit" href="/terminos">Términos / Terms</a> · <a style="color:inherit" href="/cookies">Cookies</a></nav>
 <script src="/assets/alt.js"></script>
 <script src="/assets/captions.js"></script>
