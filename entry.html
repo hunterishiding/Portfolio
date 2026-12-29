@@ -192,6 +192,8 @@ footer{background:var(--pine-deep); padding:18px 0;}
 }
 </style>
 <link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/fluid.css">
 </head>
 
 <body>
@@ -385,7 +387,7 @@ function renderCollection(e, lang){
     <div class="entry-head">
       <div class="wrap${credits ? ' has-credits' : ''}">
         <div class="head-text">
-          <a class="back" href="/work" data-en="">← back to gallery</a>
+          <a class="back" href="/work" data-en="← back to gallery">← volver a la galería</a>
           ${e.year ? `<div class="meta">${esc(e.year)}</div>` : ''}
           <h1>${esc(title || 'Untitled')}</h1>
           ${subtitle ? `<p class="subtitle">${esc(subtitle)}</p>` : ''}
@@ -434,7 +436,7 @@ function renderPost(e, lang){
   main.innerHTML = `
     <div class="entry-head">
       <div class="wrap">
-        <a class="back" href="/notes" data-en="">← back to field notes</a>
+        <a class="back" href="/notes" data-en="← back to field notes">← volver a la bitácora</a>
         <div class="meta">${[esc(category), esc(date)].filter(Boolean).join(' · ')}</div>
         <h1>${esc(title || 'Untitled')}</h1>
         ${desc ? `<p class="lede">${esc(desc)}</p>` : ''}
@@ -565,5 +567,7 @@ Promise.all([
 <script>document.addEventListener('click',ev=>{const b=ev.target.closest('.load-embed');if(!b)return;const f=document.createElement('iframe');f.src=b.dataset.src;f.title=b.title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;b.replaceWith(f);f.focus();});</script>
 <nav style="text-align:center;padding:16px"><a style="color:inherit" href="/privacidad">Privacidad / Privacy</a> · <a style="color:inherit" href="/terminos">Términos / Terms</a> · <a style="color:inherit" href="/cookies">Cookies</a></nav>
 <script src="/assets/alt.js"></script>
+<script src="/assets/captions.js"></script>
+<script src="/assets/fluid.js"></script>
 </body>
 </html>
