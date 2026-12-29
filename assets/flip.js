@@ -8,6 +8,12 @@ function go(step){if(busy)return;const old=i;i=(i+step+P.length)%P.length;if(cal
   const fwd=step>0;
   card.innerHTML=half('top',fwd?i:old)+half('bot',fwd?old:i)+`<span class="flap ${fwd?'fwd':'back'}">${half('top face',fwd?old:i)}${half('bot face',fwd?i:old)}</span>`;
   label();card.querySelector('.flap').addEventListener('animationend',()=>{still();busy=false},{once:true});}
-root.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.step));
+root.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(+b.dataset.step));
 root.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
-P.forEach(p=>new Image().src='/assets/'+p[1]);still();})();
+P.forEach(p=>new Image().src='/assets/'+p[1]);still();
+const pb=root.querySelector('.pause');let paused=calm.matches,hover=false;
+const sync=()=>{pb.textContent=paused?'▶':'❚❚';pb.setAttribute('aria-label',paused?'Reproducir / Play':'Pausar / Pause')};
+pb.onclick=()=>{paused=!paused;sync()};
+const c=root.querySelector('.clock');c.onpointerenter=()=>hover=true;c.onpointerleave=()=>hover=false;
+setInterval(()=>{if(!paused&&!hover&&!document.hidden&&root.offsetParent&&document.activeElement!==card)go(1)},3500);
+sync();})();

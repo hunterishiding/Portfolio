@@ -22,13 +22,31 @@ a[class*=btn]:hover,button[class*=btn]:hover{transform:scale(1.02)}
 /* dark text left over from the old light sections */
 .cred h3,.cred p,.about-bottom h2,.notes-page h1,.notes-page h2,.note h3,.note h4,.note p,.post h2,.post h3{color:#EDEBE6!important}
 .about-bottom h2,.notes-page h1,.note h3,.note h4,.post h2,.post h3{color:#FFCE1B!important}
-/* 3D ring carousel */
-.ring{width:100vw;margin-left:calc(50% - 50vw);background:#0c0b09;padding:30px 0}
-.stage{position:relative;height:calc(var(--w)*1.2 + 40px);--w:clamp(230px,32vw,440px);overflow:hidden;perspective:1400px}
-.ring .card{position:absolute;left:50%;top:20px;width:var(--w);aspect-ratio:5/6;margin-left:calc(var(--w)/-2);border-radius:10px;overflow:hidden;transition:transform .9s cubic-bezier(.625,.05,0,1),opacity .9s}
-.ring .card img{width:100%;height:100%;object-fit:cover}
-.stage h3{position:absolute;inset:40% 0 auto;z-index:20;margin:0;text-align:center;text-transform:uppercase;font:900 clamp(1.8rem,6.5vw,5.6rem)/1 'Libre Franklin',sans-serif;color:#fff!important;text-shadow:0 2px 24px #000a;pointer-events:none}
-.view-btn{position:absolute;left:50%;top:66%;translate:-50%;z-index:20;background:#fff;color:#111;border-radius:50em;padding:12px 34px;font-weight:700;text-decoration:none;white-space:nowrap}
-.ring-bar{display:flex;justify-content:center;gap:12px;margin-top:14px}
-.ring-bar button{min-width:66px;height:44px;border:0;border-radius:50em;background:#FFCE1B;color:#141310;font-size:1.1rem;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.ring .card{transition:none}}
+/* flip-clock carousel */
+.flip-card{display:block;position:relative;aspect-ratio:16/9;perspective:1600px}
+.flip-card .top,.flip-card .bot{position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:#111}
+.flip-card .top{top:0;border-radius:24px 24px 0 0}.flip-card .bot{bottom:0;border-radius:0 0 24px 24px}
+.flip-card img{position:absolute;left:0;width:100%;height:200%;object-fit:cover}.flip-card .top img{top:0}.flip-card .bot img{bottom:0}
+.flip-card::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#000;z-index:3}
+.flap{position:absolute;inset:0 0 50% 0;transform-origin:bottom;transform-style:preserve-3d;z-index:2;animation:flip .7s cubic-bezier(.45,0,.3,1) forwards}
+.flap .face{position:absolute;top:0;bottom:auto;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap .bot.face{transform:rotateX(180deg)}
+.flap.back{animation-name:flipback}
+@keyframes flip{to{transform:rotateX(-180deg)}}
+@keyframes flipback{from{transform:rotateX(-180deg)}to{transform:rotateX(0)}}
+.flip-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;color:#EDEBE6;text-align:center}
+.flip-bar button{width:48px;height:48px;border-radius:50%;border:0;background:#FFCE1B;color:#141310;font-size:1.3rem;cursor:pointer}
+/* 3D clock body */
+.flip{max-width:900px;margin:0 auto;perspective:1800px}
+.clock{position:relative;padding:18px;background:linear-gradient(#34322b,#1f1e19);border-radius:30px;transform-style:preserve-3d;transform:rotateX(6deg) rotateY(-9deg);transition:transform .8s ease;box-shadow:0 40px 50px -20px #000c}
+.flip:hover .clock,.flip:focus-within .clock{transform:rotateX(2deg) rotateY(-3deg)}
+.clock::before{content:"";position:absolute;top:26px;bottom:26px;right:0;width:40px;background:#12110e;transform-origin:right;transform:rotateY(90deg)}
+.clock::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:40px;background:#0b0a08;transform-origin:bottom;transform:rotateX(-90deg)}
+.pin{position:absolute;top:50%;width:12px;height:44px;margin-top:-22px;border-radius:6px;background:linear-gradient(90deg,#8d7410,#FFCE1B,#8d7410);z-index:5;transform:translateZ(4px)}
+.pin.l{left:12px}.pin.r{right:12px}
+.flip-bar button.pause{font-size:1rem}
+@media(prefers-reduced-motion:reduce){.clock{transition:none}}
+.clock{transform:rotateX(-6deg) rotateY(13deg)}
+.flip:hover .clock,.flip:focus-within .clock{transform:rotateX(-2deg) rotateY(4deg)}
+.flip-card>.bot{box-shadow:0 3px 0 #6b675c,0 5px 0 #0c0b09,0 8px 0 #4a473f}
+.flip-bar{justify-content:center;margin-top:34px}
