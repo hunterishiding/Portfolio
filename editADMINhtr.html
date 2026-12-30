@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Edit — razorbill.studio</title>
+<title>Edit — Hunter</title>
 
 <!--
   ============================================================================
@@ -153,31 +153,32 @@ input.field:focus,select.field:focus,textarea.field:focus{outline:2px solid var(
 <!-- ============ LAYERS RAIL ============ -->
 <div id="rail">
   <h1>Site editor</h1>
-  <p class="sub">razorbill.studio</p>
+  <p class="sub">Pick a page, then click what you want to change.</p>
   <div id="layers"></div>
 </div>
 
 <!-- ============ CONTROLS ============ -->
 <div id="panel">
   <div class="group">
-    <h2>Save</h2>
+    <h2>1. Choose where to save, then save</h2>
     <div class="row">
-      <button class="btn" id="btn-folder">Folder</button>
-      <button class="btn" id="btn-github">GitHub</button>
+      <button class="btn" id="btn-folder">Use a folder on this PC</button>
+      <button class="btn" id="btn-github">Connect GitHub</button>
     </div>
-    <button class="btn primary" id="btn-save">Save changes</button>
+    <button class="btn primary" id="btn-save">Save (Ctrl+S)</button>
   </div>
 
   <!-- Contextual controls swap in here depending on what is selected -->
+  <div id="status-box"></div>
   <div id="ctx"></div>
 
   <div class="group">
-    <h2>Status</h2>
+    <h2>What just happened</h2>
     <div id="status">Loading…</div>
   </div>
 
   <div class="group">
-    <h2>Reset</h2>
+    <h2>Undo everything since last save</h2>
     <button class="btn danger" id="btn-reload">Discard changes and reload</button>
   </div>
 </div>
@@ -278,7 +279,7 @@ function extractEmbedUrl(text){
 }
 
 function setStatus(m, k){ statusEl.textContent = m; statusEl.className = k || ''; }
-if (gh) setStatus(`Connected to ${gh.owner}/${gh.repo}. Save commits and Vercel redeploys.`, 'ok');
+if (gh) setStatus(`Connected to ${gh.owner}/${gh.repo}. Save commits and Cloudflare redeploys.`, 'ok');
 function markDirty(){
   dirty = true; dot.classList.add('dirty');
   document.getElementById('bar-text').textContent = 'unsaved changes';
@@ -353,6 +354,7 @@ async function loadSite(){
   }
   const base = new URL('.', location.href).href;
   html = html.replace('<head>', `<head>\n<base id="ed-base" href="${base}">`);
+  html = html.replace(/<script src="\/assets\/(fluid|player|captions|alt)\.js">/g, '<script type="text/plain" data-ed-off src="/assets/$1.js">');
   await new Promise(res => { frame.onload = res; frame.srcdoc = html; });
   try { await frame.contentWindow.__i18nReady; } catch {}   // page has pulled in data/translations.json
   setupEditing(frame.contentDocument);
@@ -448,6 +450,7 @@ function setupEditing(doc){
     [data-anim]{opacity:1 !important; transform:none !important;}
     /* Link overlays would swallow clicks on the photo underneath */
     .tile-link{pointer-events:none !important;}
+    .screen::after{content:'El reproductor se llena en el sitio publicado';color:#FFCE1B;display:grid;place-items:center;height:100%;}
     .ed-text:hover{outline:1px dashed rgba(140,168,122,.85); outline-offset:3px; cursor:text;}
     .ed-text:focus{outline:2px solid #8CA87A; outline-offset:3px;}
     .ed-text.selt{outline:2px solid #8CA87A; outline-offset:3px;}
@@ -1458,6 +1461,7 @@ function buildHtml(){
   const root = doc.documentElement.cloneNode(true);
   ['#ed-style','#ed-base','#ed-tools'].forEach(s => root.querySelector(s)?.remove());
 
+  root.querySelectorAll('script[data-ed-off]').forEach(x => { x.removeAttribute('type'); x.removeAttribute('data-ed-off'); });
   root.querySelectorAll('[data-ed-src]').forEach(img => {
     img.setAttribute('src', img.dataset.edSrc);
     img.removeAttribute('data-ed-src');
@@ -1515,7 +1519,7 @@ document.getElementById('btn-github').onclick = () => {
   gh = {owner, repo:name, branch, token:token.trim()};
   saveGh(gh);
   dirHandle = null;
-  setStatus(`Connected to ${owner}/${name}. Save commits and Vercel redeploys automatically from now on.`, 'ok');
+  setStatus(`Connected to ${owner}/${name}. Save commits and Cloudflare redeploys automatically from now on.`, 'ok');
 };
 
 /* Commit one file through the GitHub contents API. Retries once, with a
@@ -1565,7 +1569,7 @@ document.getElementById('btn-save').onclick = async () => {
       for (const {name, file} of pending)
         await ghPut('assets/' + name, await fileB64(file), 'Add ' + name);
       pending = [];
-      clean('Committed. Vercel will redeploy in a moment.');
+      clean('Committed. Cloudflare will redeploy in a moment.');
     }catch(err){
       if (/bad credentials|401|403/i.test(err.message)){
         forgetGh(); gh = null;
@@ -1628,6 +1632,36 @@ document.getElementById('btn-reload').onclick = () => {
 window.addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
 
 boot();
+</script>
+<style>
+#panel .btn,#panel input,#panel select{font-size:13px;min-height:38px}
+#panel .row{flex-wrap:wrap}
+#panel .group>h2{cursor:pointer;font-size:12px;user-select:none}
+#panel .group>h2::after{content:" ▾";opacity:.6}
+#panel .group.shut>h2::after{content:" ▸"}
+#panel .group.shut>:not(h2){display:none!important}
+#panel .group:first-child{position:sticky;top:0;z-index:5;background:inherit}
+#panel :focus-visible,#rail :focus-visible{outline:2px solid #FFCE1B;outline-offset:2px}
+</style>
+<script>
+// status sits under Save; headings fold; extra helpers
+(()=>{const panel=document.getElementById('panel'),ctx=document.getElementById('ctx');
+document.getElementById('status-box').append(document.getElementById('status').closest('.group'));
+panel.firstElementChild.style.background=getComputedStyle(panel).backgroundColor;
+const shut=new Set(['Site links','How to use']),done=new Set();
+const fold=()=>panel.querySelectorAll('.group>h2').forEach(h=>{if(h.tabIndex===0)return;h.tabIndex=0;const k=h.textContent;
+ h.parentElement.classList.toggle('shut',shut.has(k));const t=()=>{h.parentElement.classList.toggle('shut')?shut.add(k):shut.delete(k)};
+ h.onclick=t;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+const alt=()=>{const img=document.getElementById('frame').contentDocument?.querySelector('img.ed-img.sel');
+ const g=[...ctx.querySelectorAll('.group')].find(x=>x.querySelector('[data-img="replace"]'));
+ if(!img||!g||g.querySelector('.alt-in'))return;const l=document.createElement('label');l.textContent='Photo description (for screen readers)';
+ const i=document.createElement('input');i.className='alt-in';i.style.width='100%';i.value=img.getAttribute('alt')||'';
+ i.oninput=()=>{img.setAttribute('alt',i.value);markDirty()};l.append(i);g.append(l)};
+new MutationObserver(()=>{fold();alt()}).observe(ctx,{childList:true,subtree:true});fold();
+const save=document.getElementById('btn-save');
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save.click()}});
+const f=document.createElement('button');f.className='btn';f.textContent='Forget GitHub token on this PC';
+f.onclick=()=>{forgetGh();gh=null;setStatus('Token removed from this browser.','ok')};save.after(f);})();
 </script>
 </body>
 </html>
