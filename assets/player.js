@@ -19,3 +19,7 @@ screen.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}});
 clock.onpointerenter=()=>hover=true;clock.onpointerleave=()=>hover=false;
 setInterval(()=>{if(!paused&&!hover&&!start&&!document.hidden&&root.offsetParent&&!root.contains(document.activeElement))show(i+1)},3500);
 turn();sync();show(0);})();
+// wedge-shaped fabric back: each layer starts lower and is slightly narrower
+(()=>{const c=document.querySelector('.clock');if(!c)return;
+for(let k=1;k<=44;k++){const t=k/44,s=document.createElement('i');s.className='slab tail';
+s.style.cssText=`--z:${28+k};top:${(4+t*58).toFixed(1)}%`;c.prepend(s);}})();
